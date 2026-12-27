@@ -19,13 +19,15 @@ tap_ok() {
   [ -z "$B" ] && return 1
   set -- $B
   adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+  # «انتظار» ما تنحسب من محاولات الموافقة
+  if [ "$PAT" = 'text="Wait"' ]; then echo "tapped ANR Wait"; return 2; fi
   echo "tapped VPN consent OK"
 }
 tapped=0
 for i in $(seq 1 90); do
   T=$(adb logcat -d -s HisnTrace:I)
-  if [ $tapped -lt 8 ] && echo "$T" | grep -q 'prepare -> asking' && [ $((i % 2)) = 0 ]; then
-    sleep 1; tap_ok && tapped=$((tapped + 1))
+  if [ $tapped -lt 15 ] && echo "$T" | grep -q 'prepare -> asking' && [ $((i % 2)) = 0 ]; then
+    sleep 1; tap_ok; [ $? = 0 ] && tapped=$((tapped + 1))
   fi
   if echo "$T" | grep -q 'HisnTrace: ON'; then ok=1; break; fi
   if echo "$T" | grep -q 'ERROR'; then break; fi
