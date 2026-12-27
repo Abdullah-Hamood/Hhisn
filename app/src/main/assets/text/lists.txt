@@ -1,0 +1,369 @@
+#!version 2026-12-26
+# قوائم فحص النصوص في حِصن (المرحلة 3). تنقرأ على الجهاز بس.
+# الأوزان: weak=2 med=4 strong=7 max=10. الحد الافتراضي (متوازن) = 9.
+# الكلمة اللي ممكن تجي في كلام عادي/طبي وزنها خفيف، وما تحجب لحالها.
+# أسماء/مواقع/هاشتاقات: strong = تحجب لحالها، weak = تحتاج سياق إباحي ثاني في نفس المنشور.
+# المصدر: كتبتها بنفسي (حِصن، GPL-3.0). قائمة الأسماء: معرفة عامة، غير مؤكدة، ومحافظة عمدًا.
+
+[lexicon]
+# ---- عربي: صناعة الإباحية ----
+porn	max	سكس
+porn	max	افلام سكس
+porn	max	فيلم سكس
+porn	max	مقاطع سكس
+porn	max	قصص سكس
+porn	max	قصه سكس
+porn	max	سكس عربي
+porn	max	افلام اباحيه
+porn	max	فيلم اباحي
+porn	max	مقاطع اباحيه
+porn	max	مقطع اباحي
+porn	max	قصص محارم
+porn	max	قصص جنسيه
+porn	max	صور جنسيه
+porn	max	فيديو جنسي
+porn	strong	اباحي
+porn	strong	اباحيه
+porn	strong	بورن
+porn	strong	نودز
+porn	strong	محارم
+porn	strong	شرموطه
+porn	strong	شراميط
+porn	strong	منيوكه
+porn	strong	تبادل زوجات
+porn	med	قحبه
+porn	med	عاهره
+porn	weak	ديوث
+porn	weak	سالب
+# ---- عربي: أفعال ----
+act	strong	نيك
+act	strong	ينيك
+act	strong	نياكه
+act	strong	سحاق
+act	med	ممارسه الجنس
+act	med	مارس الجنس
+act	med	يمارس الجنس
+act	med	علاقه جنسيه
+act	weak	جماع
+act	med	يجامع
+act	med	استمناء
+act	med	العاده السريه
+act	med	لواط
+act	med	مص
+act	weak	لحس
+act	weak	قذف
+act	weak	تفريش
+act	weak	اغتصاب
+act	weak	جنس
+act	weak	جنسي
+# ---- عربي: أعضاء ----
+body	strong	كس
+body	strong	زب
+body	strong	زبر
+body	strong	بزاز
+body	med	بز
+body	med	طيز
+body	med	مكوه
+body	med	نهود
+body	weak	حلمه
+body	med	مهبل
+body	weak	قضيب
+body	weak	فرج
+body	weak	شرج
+body	weak	مؤخره
+# ---- عربي: وصف ----
+desc	med	سكسي
+desc	med	هايجه
+desc	med	هايج
+desc	med	عاريه
+desc	med	عاري
+desc	med	عري
+desc	med	عرايا
+desc	med	شهواني
+desc	weak	شهوه
+desc	weak	ساخنه
+desc	weak	مثيره
+desc	weak	اثاره
+desc	weak	فاضحه
+desc	weak	مولعه
+# ---- English: industry ----
+porn	max	porn video
+porn	max	porn videos
+porn	max	free porn
+porn	max	sex video
+porn	max	sex tape
+porn	max	sextape
+porn	max	send nudes
+porn	max	leaked nudes
+porn	max	sex story
+porn	max	sex stories
+porn	max	erotic story
+porn	max	erotic stories
+porn	strong	porn
+porn	strong	porno
+porn	strong	pornstar
+porn	strong	porn site
+porn	strong	nsfw
+porn	strong	hentai
+porn	strong	rule34
+porn	strong	rule 34
+porn	strong	milf
+porn	strong	camgirl
+porn	strong	cam girl
+porn	strong	smut
+porn	strong	dildo
+porn	strong	🔞
+porn	med	pornography
+porn	med	xxx
+porn	med	nudes
+porn	med	lewd
+porn	med	sexting
+porn	med	incest
+porn	weak	escort
+porn	weak	stepsister
+porn	weak	stepmom
+porn	weak	step sis
+# ---- English: acts ----
+act	strong	blowjob
+act	strong	blow job
+act	strong	handjob
+act	strong	cumshot
+act	strong	creampie
+act	strong	gangbang
+act	strong	deepthroat
+act	strong	bukkake
+act	strong	jerk off
+act	strong	jerking off
+act	strong	doggy style
+act	med	threesome
+act	med	orgasm
+act	med	masturbat*
+act	med	orgy
+act	med	anal
+act	med	bdsm
+act	med	strip tease
+act	weak	sex
+act	weak	sexual
+act	weak	fuck
+act	weak	fucking
+act	weak	fucked
+act	weak	cum
+act	weak	squirt
+act	weak	fetish
+act	weak	hookup
+act	weak	rape
+act	weak	lap dance
+# ---- English: body ----
+body	strong	titties
+body	strong	clit
+body	med	pussy
+body	med	boobs
+body	med	tits
+body	med	nipples
+body	med	butthole
+body	med	vibrator
+body	weak	dick
+body	weak	cock
+body	weak	vagina
+body	weak	penis
+body	weak	booty
+body	weak	ass
+# ---- English: description ----
+desc	strong	horny
+desc	med	naked
+desc	med	topless
+desc	med	erotic
+desc	med	erotica
+desc	weak	nude
+desc	weak	sexy
+desc	weak	🍆
+desc	weak	💦
+desc	weak	🍑
+desc	weak	👅
+# ---- علامات قصة/سرد (سياق، بدون وزن) ----
+story	0	قصه
+story	0	قصص
+story	0	قصتي
+story	0	حكايه
+story	0	حكايتي
+story	0	تجربتي
+story	0	روايه
+story	0	اعترافات
+story	0	الجزء
+story	0	story
+story	0	stories
+story	0	fanfic
+story	0	fantasy
+story	0	confession
+story	0	chapter
+# ---- كلام طبي/توعوي/ديني/أخبار (ينزّل الدرجة) ----
+neg	0	طبيب
+neg	0	دكتور
+neg	0	علاج
+neg	0	مرض
+neg	0	سرطان
+neg	0	صحه
+neg	0	توعيه
+neg	0	حمل
+neg	0	ولاده
+neg	0	عياده
+neg	0	ادمان
+neg	0	تعافي
+neg	0	حرام
+neg	0	غض البصر
+neg	0	عفه
+neg	0	التوبه
+neg	0	شرطه
+neg	0	محكمه
+neg	0	جريمه
+neg	0	القبض
+neg	0	doctor
+neg	0	medical
+neg	0	health
+neg	0	cancer
+neg	0	treatment
+neg	0	clinic
+neg	0	pregnancy
+neg	0	education
+neg	0	awareness
+neg	0	addiction
+neg	0	recovery
+neg	0	police
+neg	0	court
+neg	0	arrested
+
+[brands]
+strong	pornhub ; porn hub ; بورن هب
+strong	xvideos ; xvideo ; اكس فيديو ; اكس فيديوز
+strong	xnxx
+strong	xhamster
+strong	redtube
+strong	youporn
+strong	brazzers ; برازرز
+strong	bangbros
+strong	realitykings ; reality kings
+strong	naughtyamerica ; naughty america
+strong	spankbang
+strong	eporner
+strong	tube8
+strong	youjizz
+strong	porntrex
+strong	hqporner
+strong	txxx
+strong	chaturbate
+strong	stripchat
+strong	livejasmin
+strong	bongacams
+strong	myfreecams
+strong	manyvids
+strong	clips4sale
+strong	erome
+strong	javhd
+weak	onlyfans ; only fans ; اونلي فانز
+weak	fansly
+weak	playboy
+weak	hustler
+weak	penthouse
+weak	vixen
+weak	blacked
+weak	tushy
+weak	evil angel
+weak	digital playground
+weak	wicked pictures
+
+[names]
+# أسماء فنية معروفة جدًا لممثلات إباحيات. strong = اسم مميز، weak = ممكن يكون اسم شخص عادي.
+strong	Mia Khalifa ; ميا خليفه ; ميا خليفة
+strong	Sasha Grey ; ساشا جراي ; ساشا غراي
+strong	Lana Rhoades ; لانا رودس ; لانا رودز
+strong	Abella Danger
+strong	Adriana Chechik
+strong	Asa Akira
+strong	Alexis Texas
+strong	Kendra Lust
+strong	Eva Elfie
+strong	Mia Malkova
+strong	Jynx Maze
+strong	Kagney Linn Karter
+strong	Leah Gotti
+strong	Valentina Nappi
+strong	Piper Perri
+weak	Riley Reid ; ريلي ريد
+weak	Tori Black
+weak	Jenna Jameson
+weak	Elsa Jean
+weak	Dani Daniels
+weak	Gianna Michaels
+weak	Angela White
+weak	Lisa Ann
+weak	Brandi Love
+weak	Nicole Aniston
+weak	Madison Ivy
+weak	Lexi Belle
+weak	Tera Patrick
+weak	Bree Olson
+weak	Ava Addams
+weak	Violet Myers
+weak	Emily Willis
+weak	Gabbie Carter
+weak	Sunny Leone
+weak	Stormy Daniels
+
+[tags]
+strong	porn
+strong	porno
+strong	pornstar
+strong	nsfw
+strong	nudes
+strong	hentai
+strong	rule34
+strong	milf
+strong	camgirl
+strong	sexvideo
+strong	leakednudes
+strong	onlyfansleaks
+strong	nsfwtwitter
+strong	boobs
+strong	سكس
+strong	سكس_عربي
+strong	سكسي
+strong	نودز
+strong	بورن
+strong	افلام_سكس
+strong	قصص_سكس
+strong	محارم
+strong	قصص_محارم
+strong	شراميط
+strong	تبادل_زوجات
+weak	xxx
+weak	sexy
+weak	ass
+weak	سالب
+weak	موجب
+weak	ديوث
+
+[tagsub]
+# كلمة داخل هاشتاق أو اسم حساب مضغوط (مثل #hotpornvideos أو @xxsexyporn)
+porn
+hentai
+nsfw
+xvideo
+xnxx
+pornhub
+blowjob
+onlyfansleak
+سكس
+
+[tagallow]
+# هاشتاقات عادية فيها كلمة من فوق (ما تنحجب)
+foodporn
+earthporn
+cityporn
+carporn
+roomporn
+skyporn
+bookporn
+cableporn
+architectureporn
+villageporn
+mapporn

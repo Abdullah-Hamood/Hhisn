@@ -1,0 +1,100 @@
+#!version 2026-12-26
+# أسماء الأزرار اللي يضغطها «تنظيف الصفحة» في حِصن (المرحلة 4).
+# كتبتها من معرفتي بالتطبيقات، وغير مؤكدة: ما انجرّبت على جهاز. التطبيقات تغيّر أسماءها،
+# فلو إجراء ما اشتغل عدّل الكلمات هنا (عربي وإنجليزي، مفصولة بـ | ).
+# كلمة عادية = لازم تطابق نص الزر كامل. كلمة تنتهي بـ * = بداية النص (مثل Block @* = Block @ali).
+# menu = زر «المزيد» (⋯) في المنشور. hide = «غير مهتم». block / block_confirm = الحظر وتأكيده.
+# profile_menu = زر القائمة في صفحة الحساب (لو الحظر مو في قائمة المنشور).
+# report / report_reason / report_submit / report_done = خطوات البلاغ (بس لما تضغط «بلّغ»).
+# author_id = آخر جزء من viewId لاسم الناشر. scroll=false = لا تسحب في هالتطبيق.
+
+[com.instagram.android]
+name = Instagram
+menu = More options | More | Options | خيارات إضافية | المزيد | خيارات
+hide = Not interested | غير مهتم | غير مهتم بهذا | Hide | إخفاء
+block = Block | حظر
+block_confirm = Block | حظر
+profile_menu = Options | More options | Menu | خيارات | المزيد | القائمة
+report = Report | إبلاغ | الإبلاغ
+report_reason = Nudity or sexual activity | Nudity or pornography | العري أو النشاط الجنسي | عري أو نشاط جنسي | العري أو المواد الإباحية
+report_submit = Submit report | Submit | إرسال البلاغ | إرسال | Report | إبلاغ
+report_done = Done | Close | تم | إغلاق
+author_id = row_feed_photo_profile_name | clips_author_username | profile_name
+
+[com.instagram.barcelona]
+name = Threads
+menu = More | More options | المزيد | خيارات إضافية
+hide = Not interested | Hide | غير مهتم | إخفاء
+block = Block | حظر
+block_confirm = Block | حظر
+profile_menu = More | Options | المزيد | خيارات
+report = Report | إبلاغ | الإبلاغ
+report_reason = Nudity or sexual activity | العري أو النشاط الجنسي
+report_submit = Submit report | Submit | إرسال البلاغ | إرسال
+report_done = Done | Close | تم | إغلاق
+
+[com.twitter.android]
+name = X
+menu = More options | More | خيارات إضافية | المزيد | خيارات أخرى
+hide = Not interested in this post | Not interested in this Tweet | غير مهتم بهذا المنشور | غير مهتم بهذه التغريدة | غير مهتم
+block = Block @* | حظر @*
+block_confirm = Block | حظر
+profile_menu = More options | More | خيارات إضافية | المزيد
+report = Report post | Report Tweet | Report | الإبلاغ عن المنشور | الإبلاغ عن التغريدة | إبلاغ
+report_reason = Adult content | Nudity and sexual content | Sensitive or disturbing media | Adult nudity and sexual behavior | محتوى للبالغين | محتوى حساس أو مزعج | عري وسلوك جنسي للبالغين | العري والمحتوى الجنسي
+report_submit = Submit | Next | Report | إرسال | التالي | إبلاغ
+report_done = Done | تم
+author_id = screenname_item
+
+[com.google.android.youtube]
+name = YouTube
+menu = Action menu | More actions | More options | قائمة الإجراءات | المزيد من الإجراءات | خيارات إضافية
+hide = Not interested | غير مهتم
+# يوتيوب ما فيه حظر؛ «عدم اقتراح القناة» أقرب شي
+block = Don't recommend channel | Do not recommend channel | عدم اقتراح القناة | لا تقترح القناة
+block_confirm =
+report = Report | إبلاغ
+report_reason = Sexual content | محتوى جنسي
+report_submit = Next | Report | التالي | إبلاغ | إرسال
+report_done = Close | Done | إغلاق | تم
+
+[com.facebook.katana]
+name = Facebook
+menu = More options | Actions for this post | More | خيارات إضافية | إجراءات لهذا المنشور | المزيد
+hide = Hide post | Hide | إخفاء المنشور | إخفاء
+block = Block * | حظر *
+block_confirm = Block | Confirm | حظر | تأكيد
+report = Report post | Find support or report post | الإبلاغ عن المنشور | العثور على الدعم أو الإبلاغ عن المنشور
+report_reason = Nudity | Nudity or sexual activity | Adult nudity | عري | العري أو النشاط الجنسي | عري البالغين
+report_submit = Submit | Next | إرسال | التالي
+report_done = Done | تم
+
+[com.reddit.frontpage]
+name = Reddit
+menu = More options | More | خيارات إضافية | المزيد
+hide = Hide | Hide post | إخفاء | إخفاء المنشور
+block = Block account | Block user | حظر الحساب | حظر المستخدم
+block_confirm = Block | Block account | حظر
+report = Report | إبلاغ
+report_reason = Sexual content | Non-consensual intimate media | محتوى جنسي
+report_submit = Next | Submit | Report | التالي | إرسال | إبلاغ
+report_done = Done | Close | تم | إغلاق
+
+# التطبيقات اللي نسحب فيها بس (قوائمها بالضغط المطوّل، ما نلمسها)
+[com.snapchat.android]
+name = Snapchat
+
+[com.zhiliaoapp.musically]
+name = TikTok
+
+[com.ss.android.ugc.trill]
+name = TikTok
+
+[com.pinterest]
+name = Pinterest
+menu = More options | More | خيارات إضافية | المزيد
+hide = Hide Pin | See less like this | إخفاء الدبوس | عرض أقل من هذا
+report = Report Pin | الإبلاغ عن الدبوس
+report_reason = Nudity, pornography or sexualized content | عري أو إباحية أو محتوى جنسي
+report_submit = Report | Next | إبلاغ | التالي
+report_done = Done | تم

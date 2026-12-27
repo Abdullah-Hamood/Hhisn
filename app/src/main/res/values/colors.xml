@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- هوية حِصن: كحلي + ذهبي + أبيض -->
+<resources>
+    <color name="hisn_navy">#0B2E4F</color>
+    <color name="hisn_navy_dark">#061B30</color>
+    <color name="hisn_bg">#08223D</color>
+    <color name="hisn_card">#0F3558</color>
+    <color name="hisn_card_hi">#14406A</color>
+    <color name="hisn_stroke">#33C9A24A</color>
+    <color name="hisn_gold">#C9A24A</color>
+    <color name="hisn_gold_light">#E6C77A</color>
+    <color name="hisn_gold_dark">#A88330</color>
+    <color name="hisn_text">#FFFFFF</color>
+    <color name="hisn_on_gold">#0B2E4F</color>
+    <color name="hisn_muted">#A7B6C8</color>
+    <color name="hisn_track">#24496E</color>
+    <!-- حالة «شغّال»: ذهبي (اسم قديم مستخدم في الكود) -->
+    <color name="hisn_green">#E6C77A</color>
+    <color name="hisn_off">#FF8A80</color>
+</resources>

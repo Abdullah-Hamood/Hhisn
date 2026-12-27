@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- حصن صغير لأسفل شاشة السجل -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="40dp" android:viewportWidth="48" android:viewportHeight="40">
+    <path android:fillColor="#C9A24A" android:fillType="evenOdd" android:pathData="M8,40V12h4v4h4v-4h4v4h8v-4h4v4h4v-4h4v28H28V30a4,4 0 0 0 -8,0v10z M22,20h4v5h-4z" />
+</vector>

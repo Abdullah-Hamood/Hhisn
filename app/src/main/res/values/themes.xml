@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ثيم حِصن الداكن: خلفية كحلي، لمسات ذهبية، نص أبيض، خط «تجوّل» -->
+    <style name="Theme.Hisn" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/hisn_navy</item>
+        <item name="android:colorPrimaryDark">@color/hisn_navy_dark</item>
+        <item name="android:colorAccent">@color/hisn_gold</item>
+        <item name="android:colorControlActivated">@color/hisn_gold</item>
+        <item name="android:colorControlNormal">@color/hisn_muted</item>
+        <item name="android:colorButtonNormal">@color/hisn_card_hi</item>
+        <item name="android:statusBarColor">@color/hisn_navy</item>
+        <item name="android:navigationBarColor">@color/hisn_navy_dark</item>
+        <item name="android:windowBackground">@drawable/screen_bg</item>
+        <item name="android:colorBackground">@color/hisn_bg</item>
+        <item name="android:textColor">@color/hisn_text</item>
+        <item name="android:textColorPrimary">@color/hisn_text</item>
+        <item name="android:textColorSecondary">@color/hisn_muted</item>
+        <item name="android:textColorHint">@color/hisn_muted</item>
+        <item name="android:fontFamily">@font/tajawal</item>
+        <item name="android:switchStyle">@style/Hisn.Switch</item>
+        <item name="android:buttonStyle">@style/Hisn.Button.Ghost</item>
+        <item name="android:alertDialogTheme">@style/Hisn.Dialog</item>
+        <item name="android:dialogTheme">@style/Hisn.Dialog</item>
+    </style>
+
+    <style name="Hisn.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/hisn_gold</item>
+        <item name="android:colorPrimary">@color/hisn_navy</item>
+        <item name="android:colorBackground">@color/hisn_card</item>
+        <item name="android:textColorPrimary">@color/hisn_text</item>
+        <item name="android:textColorSecondary">@color/hisn_muted</item>
+        <item name="android:fontFamily">@font/tajawal</item>
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+    </style>
+
+    <style name="Hisn.Switch" parent="@android:style/Widget.Material.CompoundButton.Switch">
+        <item name="android:thumbTint">@color/switch_thumb</item>
+        <item name="android:trackTint">@color/switch_track</item>
+        <item name="android:trackTintMode">src_over</item>
+        <item name="android:textColor">@color/hisn_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">44dp</item>
+    </style>
+
+    <!-- زر ذهبي كبير (إيقاف الحماية، تصدير، التالي) -->
+    <style name="Hisn.Button.Gold" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/btn_gold</item>
+        <item name="android:textColor">@color/hisn_on_gold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:drawableTint">@color/hisn_on_gold</item>
+        <item name="android:drawablePadding">10dp</item>
+    </style>
+
+    <!-- زر ذهبي صغير (تفعيل) -->
+    <style name="Hisn.Button.GoldSmall" parent="Hisn.Button.Gold">
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">38dp</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+
+    <!-- زر ثانوي: إطار ذهبي شفاف -->
+    <style name="Hisn.Button.Ghost" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/btn_ghost</item>
+        <item name="android:textColor">@color/hisn_gold_light</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="Hisn.Card" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/card_bg</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <style name="Hisn.Title" parent="">
+        <item name="android:textColor">@color/hisn_text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Hisn.Help" parent="">
+        <item name="android:textColor">@color/hisn_muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="Hisn.Header" parent="">
+        <item name="android:textColor">@color/hisn_text</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- خيارات على شكل مربعات (تمويه/أسود/خروج، 24/48/72) -->
+    <style name="Hisn.Tile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/tile_bg</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textColor">@color/tile_text</item>
+        <item name="android:drawableTint">@color/tile_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+    </style>
+
+    <style name="Hisn.Radio" parent="@android:style/Widget.Material.CompoundButton.RadioButton">
+        <item name="android:buttonTint">@color/hisn_gold</item>
+        <item name="android:textColor">@color/hisn_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <style name="Hisn.NavItem" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/nav_text</item>
+        <item name="android:drawableTint">@color/nav_text</item>
+        <item name="android:drawablePadding">2dp</item>
+        <item name="android:paddingTop">8dp</item>
+    </style>
+</resources>

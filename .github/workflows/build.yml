@@ -1,0 +1,48 @@
+# يبني نسخة APK للتجربة (debug) مع كل push، ويرفعها كملف مرفق (artifact) في صفحة التشغيل.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Android SDK موجود مسبقًا على أجهزة GitHub (ubuntu-latest)
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: اختبارات النواة
+        run: ./gradlew --no-daemon :core:test
+
+      # نموذج «المعنى» للنصوص (المرحلة 3): ينبني هنا لأنه كبير (~40 ميجا) وما ينحفظ في المستودع.
+      # لو فشل، الـAPK ينبني عادي ويشتغل بالقوائم بس.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: نموذج المعنى للنصوص
+        continue-on-error: true
+        run: |
+          pip install huggingface_hub onnx onnxruntime numpy "tokenizers<1"
+          python3 tools/textmodel/build_text_model.py
+
+      - name: بناء APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hisn-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

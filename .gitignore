@@ -1,0 +1,9 @@
+*.apk
+*.iml
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+# نموذج النصوص ينبني بـ tools/textmodel/build_text_model.py (كبير)
+app/src/main/assets/models/text/

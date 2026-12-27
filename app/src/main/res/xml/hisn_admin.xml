@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- المرحلة 5: «مدير الجهاز» بدون ولا سياسة: الهدف بس إن أندرويد يقفّل «إلغاء التثبيت» و«فرض الإيقاف» لحِصن.
+     ما نقفل الشاشة، ولا نمسح الجهاز، ولا نتحكم بكلمات المرور. -->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies />
+</device-admin>

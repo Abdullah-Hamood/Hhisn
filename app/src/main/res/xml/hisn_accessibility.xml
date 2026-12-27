@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- مساعد حِصن: يعرف تغيّر التطبيق، ويقرا نص الشاشة على الجهاز (المرحلة 3) عشان يغطي الكلام الإباحي،
+     ويسحب/يضغط «غير مهتم»/يحظر/يبلّغ (المرحلة 4: canPerformGestures للسحب) -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled|typeViewTextChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds"
+    android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
+    android:notificationTimeout="150"
+    android:description="@string/access_desc" />
