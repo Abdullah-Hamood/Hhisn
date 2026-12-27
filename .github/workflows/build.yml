@@ -3,6 +3,8 @@ name: build
 
 on:
   push:
+    tags: ["v*"]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
@@ -46,3 +48,27 @@ jobs:
           name: hisn-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  # لما ينرفع وسم مثل v0.8.0: ينشئ إصدار عام (Release) ويرفق فيه الـAPK باسم hisn-<النسخة>.apk
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hisn-debug-apk
+          path: apk
+      - name: إنشاء الإصدار
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          ver="${tag#v}"
+          cp "$(ls apk/*.apk | head -1)" "hisn-${ver}.apk"
+          notes=".github/release-notes/${tag}.md"
+          [ -f "$notes" ] || notes=/dev/null
+          gh release create "$tag" "hisn-${ver}.apk" --title "حِصن ${ver} / Hisn ${ver}" --notes-file "$notes"
