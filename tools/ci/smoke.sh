@@ -21,7 +21,9 @@ tap_ok() {
 tapped=0
 for i in $(seq 1 90); do
   T=$(adb logcat -d -s HisnTrace:I)
-  if [ $tapped = 0 ] && echo "$T" | grep -q 'prepare -> asking'; then sleep 2; tap_ok && tapped=1; fi
+  if [ $tapped -lt 4 ] && echo "$T" | grep -q 'prepare -> asking' && [ $((i % 2)) = 0 ]; then
+    sleep 1; tap_ok && tapped=$((tapped + 1))
+  fi
   if echo "$T" | grep -q 'HisnTrace: ON'; then ok=1; break; fi
   if echo "$T" | grep -q 'ERROR'; then break; fi
   sleep 2
@@ -30,6 +32,8 @@ echo "===== HisnTrace ====="
 adb logcat -d -s HisnTrace:I | tail -40
 echo "===== errors ====="
 adb logcat -d AndroidRuntime:E Hisn:V ActivityManager:W '*:S' | tail -60
+echo "===== screen ====="
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -20
 echo "===== vpn ====="
 adb shell dumpsys connectivity | grep -i -m5 'VPN' || true
 if [ $ok = 1 ]; then echo "SMOKE OK"; else echo "SMOKE FAILED"; exit 1; fi
