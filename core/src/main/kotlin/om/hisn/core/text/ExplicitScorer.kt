@@ -146,6 +146,7 @@ class ExplicitScorer(val lists: TextLists) {
         val hits = match(tokens, handles).values.filter { it.term.cat != Cat.NEG && it.term.cat != Cat.STORY }
         if (hits.isEmpty()) return SearchAction.NONE
         val hard = hits.any { !it.term.weak && it.term.weight >= 7 } ||
+            hits.any { it.term.searchHard } ||
             (hits.count { it.term.weight >= 4 } >= 2) ||
             (s == Sensitivity.STRICT && hits.any { it.term.weight >= 4 })
         if (hard) return SearchAction.CLEAR

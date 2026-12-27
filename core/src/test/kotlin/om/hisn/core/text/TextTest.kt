@@ -98,9 +98,9 @@ class TextTest {
         assertTrue(explicit("Abella Danger new"))
         // أسماء ممكن تكون لأشخاص عاديين: تحتاج سياق
         assertFalse(explicit("Lisa Ann won the prize"))
-        assertFalse(explicit("Riley Reid"))
+        assertFalse(explicit("Angela White"))
         assertTrue(explicit("Lisa Ann porn"))
-        assertTrue(explicit("Riley Reid milf"))
+        assertTrue(explicit("Angela White milf"))
         // حساسية خفيفة: الاسم لحاله ما يكفي
         assertFalse(explicit("Mia Khalifa", Sensitivity.LIGHT))
     }
@@ -128,7 +128,7 @@ class TextTest {
         assertEquals(SearchAction.CLEAR, scorer.searchAction("miakhalifa"))
         assertEquals(SearchAction.CLEAR, scorer.searchAction("#nsfw"))
         assertEquals(SearchAction.CLEAR, scorer.searchAction("porn"))
-        assertEquals(SearchAction.WARN, scorer.searchAction("Riley Reid"))
+        assertEquals(SearchAction.WARN, scorer.searchAction("Sunny Leone"))
         assertEquals(SearchAction.WARN, scorer.searchAction("onlyfans"))
         assertEquals(SearchAction.NONE, scorer.searchAction("weather today"))
         assertEquals(SearchAction.NONE, scorer.searchAction("مطاعم في صحم"))

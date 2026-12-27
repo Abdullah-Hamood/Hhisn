@@ -14,7 +14,9 @@ enum class Cat {
 }
 
 /** مدخل واحد. weak = ما يحسب إلا مع سياق إباحي ثاني (للأسماء والمواقع والهاشتاقات اللي ممكن تكون عادية). */
-class Term(val cat: Cat, val weight: Int, val words: List<String>, val prefix: Boolean, val weak: Boolean, val label: String) {
+class Term(val cat: Cat, val weight: Int, val words: List<String>, val prefix: Boolean, val weak: Boolean, val label: String,
+           /** «search»: اسم كامل ضعيف في النص، بس لو انكتب في خانة البحث يكفي لحاله. */
+           val searchHard: Boolean = false) {
     val key get() = label
 }
 
@@ -25,7 +27,8 @@ class Term(val cat: Cat, val weight: Int, val words: List<String>, val prefix: B
  * الصيغة:
  * ```
  * [lexicon]           cat<TAB>weight<TAB>عبارة     (weight: weak=2 med=4 strong=7 max=10 أو رقم; كلمة تنتهي بـ * = بداية كلمة)
- * [names] / [brands] / [tags]   strong|weak<TAB>اسم ; بديل ; بديل
+ * [names] / [brands] / [tags]   strong|search|weak<TAB>اسم ; بديل ; بديل
+ *   strong = يكفي لحاله في أي مكان، search = يكفي لحاله في البحث بس، weak = يحتاج سياق
  * [tagsub]            كلمة تنحسب لو جت داخل هاشتاق أو اسم حساب مضغوط
  * ```
  */
@@ -73,7 +76,9 @@ class TextLists private constructor(
                     "names", "brands", "tags" -> {
                         val f = line.split('\t').map { it.trim() }.filter { it.isNotEmpty() }
                         if (f.size < 2) continue
-                        val weak = f[0].lowercase() == "weak"
+                        val level = f[0].lowercase()
+                        val weak = level == "weak" || level == "search"
+                        val searchHard = level == "search"
                         val cat = when (section) { "names" -> Cat.NAME; "brands" -> Cat.BRAND; else -> Cat.TAG }
                         val w = if (weak) 4 else 10
                         val forms = f[1].split(';').map { it.trim().removePrefix("#") }.filter { it.isNotEmpty() }
@@ -82,7 +87,7 @@ class TextLists private constructor(
                             // الهاشتاق يطابق بس لما ينكتب هاشتاق (#...) مو ككلمة عادية
                             val t = Term(cat, w, listOf(TextNorm.compact(label)), false, weak, "#$label")
                             for (form in forms) { val c = TextNorm.compact(form); if (c.length >= 2) compact[c] = t }
-                        } else for (form in forms) addPhrase(terms, compact, cat, w, form.replace('_', ' '), weak, label, toCompact = true)
+                        } else for (form in forms) addPhrase(terms, compact, cat, w, form.replace('_', ' '), weak, label, toCompact = true, searchHard = searchHard)
                     }
                     "tagallow" -> { val c = TextNorm.compact(line); if (c.isNotEmpty()) allow += c }
                     "tagsub" -> {
@@ -95,12 +100,12 @@ class TextLists private constructor(
         }
 
         private fun addPhrase(terms: MutableList<Term>, compact: MutableMap<String, Term>, cat: Cat, w: Int, phrase: String,
-                              weak: Boolean, label: String, toCompact: Boolean) {
+                              weak: Boolean, label: String, toCompact: Boolean, searchHard: Boolean = false) {
             val prefix = phrase.endsWith("*")
             val words = TextNorm.tokens(phrase.removeSuffix("*")).toMutableList()
             if (words.isEmpty()) return
             if (prefix) words[words.lastIndex] = words.last() + "*"
-            val t = Term(cat, w, words, prefix, weak, label)
+            val t = Term(cat, w, words, prefix, weak, label, searchHard)
             terms += t
             if (toCompact && !prefix) {
                 val c = TextNorm.compact(phrase)

@@ -23,6 +23,10 @@
         <TextView android:id="@+id/txtHomeStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:layout_marginTop="4dp" android:textSize="28sp" android:textStyle="bold"
             android:textColor="@color/hisn_text" android:text="@string/home_on" android:accessibilityLiveRegion="polite" />
+        <TextView android:id="@+id/txtPrivDns" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:layout_marginTop="8dp" android:padding="10dp" android:textSize="14sp"
+            android:textColor="@color/hisn_off" android:text="@string/priv_dns_warn" android:visibility="gone"
+            android:background="?android:attr/selectableItemBackground" />
         <LinearLayout style="@style/Hisn.Card" android:layout_marginTop="16dp">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
                 style="@style/Hisn.Title" android:textSize="17sp" android:text="@string/today_title" />

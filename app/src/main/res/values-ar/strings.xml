@@ -366,4 +366,5 @@
     <string name="err_ads_short">قائمة %1$s وصلت ناقصة (%2$s)</string>
     <string name="err_save">ما قدرنا نحفظ الملف</string>
     <string name="err_not_downloaded">ما نزلت بعد</string>
+    <string name="priv_dns_warn">«الـDNS الخاص» مفعّل في إعدادات الجوال باسم مزوّد، وممكن يتخطى فلتر الحماية. اضغط هنا وخلّه «تلقائي» أو «إيقاف».</string>
 </resources>

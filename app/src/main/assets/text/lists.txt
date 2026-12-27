@@ -272,42 +272,141 @@ weak	digital playground
 weak	wicked pictures
 
 [names]
-# أسماء فنية معروفة جدًا لممثلات إباحيات. strong = اسم مميز، weak = ممكن يكون اسم شخص عادي.
-strong	Mia Khalifa ; ميا خليفه ; ميا خليفة
-strong	Sasha Grey ; ساشا جراي ; ساشا غراي
-strong	Lana Rhoades ; لانا رودس ; لانا رودز
-strong	Abella Danger
-strong	Adriana Chechik
-strong	Asa Akira
-strong	Alexis Texas
-strong	Kendra Lust
-strong	Eva Elfie
-strong	Mia Malkova
+# أسماء فنية معروفة لممثلات وممثلين إباحيين. أسماء كاملة بس، ما فيه اسم أول لحاله.
+# strong = اسم مميز، يكفي لحاله في أي مكان (منشور، نتيجة بحث، صفحة حساب).
+# search = اسم كامل ممكن يكون لشخص عادي: لحاله في البحث يكفي، وفي المنشورات يحتاج سياق إباحي.
+# weak = اسم مشترك مع شخص معروف خارج المجال أو اسم عادي جدًا: تحذير في البحث، ويحتاج سياق في المنشورات.
+# ممثلات
+strong	Mia Khalifa ; ميا خليفه ; ميا خليفة ; ميا خلیفه ; miakhalifa
+strong	Sasha Grey ; ساشا جراي ; ساشا غراي ; ساشا قراي
+strong	Lana Rhoades ; لانا رودس ; لانا رودز ; لانا رهودس
+strong	Abella Danger ; ابيلا دينجر ; ابيلا دانجر ; أبيلا دينجر
+strong	Adriana Chechik ; ادريانا تشيشيك ; ادريانا شيشيك
+strong	Asa Akira ; اسا اكيرا ; آسا أكيرا
+strong	Alexis Texas ; اليكسس تكساس ; اليكسيس تكساس
+strong	Kendra Lust ; كيندرا لست ; كندرا لست
+strong	Eva Elfie ; ايفا الفي ; إيفا إلفي
+strong	Mia Malkova ; ميا مالكوفا
 strong	Jynx Maze
 strong	Kagney Linn Karter
-strong	Leah Gotti
-strong	Valentina Nappi
+strong	Leah Gotti ; ليا جوتي
+strong	Valentina Nappi ; فالنتينا نابي
 strong	Piper Perri
-weak	Riley Reid ; ريلي ريد
-weak	Tori Black
-weak	Jenna Jameson
-weak	Elsa Jean
-weak	Dani Daniels
-weak	Gianna Michaels
-weak	Angela White
-weak	Lisa Ann
-weak	Brandi Love
-weak	Nicole Aniston
-weak	Madison Ivy
-weak	Lexi Belle
-weak	Tera Patrick
-weak	Bree Olson
-weak	Ava Addams
-weak	Violet Myers
-weak	Emily Willis
-weak	Gabbie Carter
-weak	Sunny Leone
-weak	Stormy Daniels
+strong	Riley Reid ; ريلي ريد ; رايلي ريد
+strong	Jenna Jameson ; جينا جيمسون
+strong	Gianna Michaels ; جيانا مايكلز
+strong	Dani Daniels ; داني دانيلز
+strong	Madison Ivy ; ماديسون ايفي
+strong	Lexi Belle ; ليكسي بيل
+strong	Tera Patrick
+strong	Bree Olson
+strong	Ava Addams ; افا ادامز
+strong	Violet Myers ; فيوليت مايرز
+search	Elsa Jean ; السا جين ; إلسا جين
+strong	Nicole Aniston
+strong	Brandi Love ; براندي لوف
+search	Tori Black
+search	Lena Paul
+weak	Autumn Falls
+strong	Kenzie Reeves
+strong	Gina Valentina
+strong	Alexis Fawx
+search	Cory Chase
+strong	Cherie DeVille ; Cherie De Ville
+strong	Reagan Foxx
+search	Phoenix Marie
+strong	Romi Rain
+strong	Nikki Benz
+strong	Jessa Rhodes
+search	Keisha Grey
+search	August Ames
+strong	Dillion Harper
+search	Lexi Luna
+strong	Kimmy Granger
+strong	Jill Kassidy
+search	Vina Sky
+strong	Kendra Sunderland
+search	Kenna James
+strong	Jia Lissa
+search	Lika Star
+strong	Little Caprice
+strong	Tiffany Tatum
+strong	Eva Notty
+search	Krissy Lynn
+strong	Kayden Kross
+strong	Remy LaCroix ; Remy La Croix
+strong	Aletta Ocean
+strong	Anissa Kate
+strong	Anna Polina
+search	Jada Stevens
+strong	Kelsi Monroe
+strong	Skin Diamond
+strong	Bonnie Rotten
+strong	Sophia Leone
+search	Savannah Bond
+strong	Blake Blossom
+search	Lulu Chu
+strong	Vanna Bardot
+strong	Lexi Lore
+strong	Kira Noir
+strong	Ana Foxxx
+strong	Jenna Haze
+search	Briana Banks
+search	Jesse Jane
+strong	Rae Lil Black
+strong	Yui Hatano ; يوي هاتانو
+strong	Eimi Fukada ; ايمي فوكادا
+strong	Maria Ozawa ; ماريا اوزاوا
+strong	Kianna Dior
+search	Priya Rai
+strong	Shyla Stylez
+strong	Esperanza Gomez
+search	Lela Star
+search	Abigail Mac
+strong	Eliza Ibarra
+strong	Gabbie Carter ; جابي كارتر
+search	Emily Willis
+search	Angela White ; انجيلا وايت ; أنجيلا وايت
+search	Lisa Ann ; ليزا آن ; ليزا ان
+search	Julia Ann
+search	Rachel Starr
+search	Nina Elle
+strong	Stoya
+search	Sophie Dee
+search	Alexis Crystal
+search	Hitomi Tanaka ; هيتومي تاناكا
+search	Yua Mikami
+search	Sola Aoi
+# ممثلين
+strong	Johnny Sins ; جوني سينز ; جوني سنز ; جوني سينس ; جوني سنس ; johnnysins
+strong	Manuel Ferrara ; مانويل فيرارا
+search	Keiran Lee
+strong	Rocco Siffredi ; روكو سيفريدي
+search	Mick Blue
+strong	Lexington Steele
+strong	Ron Jeremy ; رون جيريمي
+strong	Xander Corvus
+strong	Jordi El Nino Polla ; Jordi ENP ; جوردي النينو
+strong	Markus Dupree
+strong	Erik Everhard
+strong	Nacho Vidal
+search	Seth Gamble
+search	Tyler Nixon
+search	Ryan Madison
+search	Toni Ribas
+search	Evan Stone
+strong	Jax Slayher
+strong	Codey Steele
+search	Isiah Maxwell
+search	Damon Dice
+strong	Ramon Nomar
+search	James Deen
+search	Peter North
+search	Tommy Gunn
+# أسماء مشتركة مع أشخاص معروفين خارج المجال (تحذير بس في البحث)
+weak	Sunny Leone ; صني ليون ; سني ليون
+weak	Stormy Daniels ; ستورمي دانيلز
+weak	Belladonna
 
 [tags]
 strong	porn

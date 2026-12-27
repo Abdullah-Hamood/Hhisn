@@ -350,4 +350,5 @@
     <string name="err_ads_short">The %1$s list arrived incomplete (%2$s)</string>
     <string name="err_save">Couldn\'t save the file</string>
     <string name="err_not_downloaded">Not downloaded yet</string>
+    <string name="priv_dns_warn">Private DNS is set to a provider in your phone settings and may bypass the protection filter. Tap here and set it to Automatic or Off.</string>
 </resources>

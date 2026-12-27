@@ -79,6 +79,7 @@ class MainActivity : Activity() {
     private lateinit var navs: Map<Page, TextView>
     private lateinit var ring: StatusRing
     private lateinit var txtHomeStatus: TextView
+    private lateinit var txtPrivDns: TextView
     private lateinit var txtHomeTotal: TextView
     private lateinit var btnHomeToggle: Button
     private lateinit var numSites: TextView
@@ -177,6 +178,8 @@ class MainActivity : Activity() {
 
         ring = findViewById<StatusRing>(R.id.ring)!!
         txtHomeStatus = findViewById<TextView>(R.id.txtHomeStatus)!!
+        txtPrivDns = findViewById<TextView>(R.id.txtPrivDns)!!
+        txtPrivDns.setOnClickListener { openPrivateDnsSettings() }
         txtHomeTotal = findViewById<TextView>(R.id.txtHomeTotal)!!
         btnHomeToggle = findViewById<Button>(R.id.btnHomeToggle)!!
         numSites = findViewById<TextView>(R.id.numSites)!!
@@ -267,6 +270,20 @@ class MainActivity : Activity() {
         numImages.text = nf.format(StatsStore.get(this, StatKind.IMAGES))
         numAds.text = nf.format(StatsStore.get(this, StatKind.ADS))
         txtHomeTotal.text = getString(R.string.home_total, nf.format(maxOf(HisnVpnService.totalBlocked, prefs.totalBlocked)))
+        txtPrivDns.visibility = if (privateDnsStrict()) View.VISIBLE else View.GONE
+    }
+
+    /** «الـDNS الخاص» بوضع اسم مزوّد (Android 9+) ممكن يخلي الجوال يسأل مزوّد خارجي ويتخطى الفلتر المحلي. */
+    private fun privateDnsStrict(): Boolean = try {
+        Build.VERSION.SDK_INT >= 28 &&
+            android.provider.Settings.Global.getString(contentResolver, "private_dns_mode") == "hostname"
+    } catch (_: Exception) { false }
+
+    private fun openPrivateDnsSettings() {
+        for (a in listOf("android.settings.PRIVATE_DNS_SETTINGS", android.provider.Settings.ACTION_WIRELESS_SETTINGS,
+                android.provider.Settings.ACTION_SETTINGS)) {
+            try { startActivity(Intent(a)); return } catch (_: Exception) {}
+        }
     }
 
     private fun refreshOnboarding() {
