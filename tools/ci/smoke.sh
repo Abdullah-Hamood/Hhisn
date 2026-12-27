@@ -10,7 +10,7 @@ adb shell am start -W -n om.hisn/.MainActivity --ez hisn_test_start true
 ok=0
 for i in $(seq 1 90); do
   T=$(adb logcat -d -s HisnTrace:I)
-  if echo "$T" | grep -q '\] ON'; then ok=1; break; fi
+  if echo "$T" | grep -q 'HisnTrace: ON'; then ok=1; break; fi
   if echo "$T" | grep -q 'ERROR'; then break; fi
   sleep 2
 done
