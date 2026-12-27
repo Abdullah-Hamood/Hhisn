@@ -188,10 +188,13 @@ class TextTest {
         val enc = BagEncoder()
         val judge = SemanticJudge(enc, positives = listOf("wild night together alone bedroom touching bodies"),
             negatives = listOf("football match result today goals"))
-        val g = TextGuard(scorer, judge)
+        val g = TextGuard(scorer, judge).apply { sensitivity = Sensitivity.STRICT }
         val dirty = "they spent a wild night together alone in the bedroom touching bodies slowly"
         assertFalse(scorer.score(dirty).explicit) // القائمة ما تعرفه
-        assertTrue(g.verdict(dirty).explicit)    // النموذج يعرفه بالمعنى
+        assertTrue(g.verdict(dirty).explicit)    // النموذج يعرفه بالمعنى (حساسية شديدة)
+        // في «متوازن» النموذج لحاله ما يغطي نص ما فيه ولا إشارة من القوائم (ما يخطي على كلام عادي)
+        val balanced = TextGuard(scorer, judge)
+        assertFalse(balanced.verdict(dirty).explicit)
         assertFalse(g.verdict("the football match result today was three goals for the home team").explicit)
         // نص قصير ما يروح للنموذج
         val before = enc.calls

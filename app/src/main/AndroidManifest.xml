@@ -15,6 +15,14 @@
     <!-- المرحلة 5: زر «احذف حِصن نهائيًا» يفتح شاشة الحذف الرسمية (المستخدم يضغط حذف بنفسه) -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- أندرويد 11+: نحتاج نشوف تطبيقات الشاشة الرئيسية عشان ما نفحصها -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <application
         android:name=".HisnApp"
         android:allowBackup="false"

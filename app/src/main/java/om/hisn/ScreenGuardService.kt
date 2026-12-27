@@ -259,6 +259,13 @@ class ScreenGuardService : Service() {
             Log.w(TAG, "frame", e); return
         } finally { img.close() }
 
+        // الشاشة الرئيسية وواجهة النظام ما نفحصها ولا نغطي فيها (أدوات الساعة والطقس والصور كانت تنغطى بالغلط)
+        if (Launchers.isLauncherOrSystem(this, HisnAccessService.foregroundPackage)) {
+            if (lastHadCovers) main.post { overlay?.update(emptyList()) }
+            lastHadCovers = false
+            nextAt = SystemClock.uptimeMillis() + ScanPolicy.intervalMs(prefs.batterySaver, false)
+            return
+        }
         val a = analyzer ?: return
         a.config = a.config.copy(sensitivity = prefs.sensitivity)
         val res = try { a.analyze(px, t0) } catch (e: Exception) { Log.w(TAG, "analyze", e); return }

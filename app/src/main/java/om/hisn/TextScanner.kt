@@ -113,7 +113,7 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
     }
 
     private fun ignored(pkg: String?) = pkg == null || pkg == svc.packageName || pkg == "com.android.systemui" ||
-        pkg.contains("inputmethod") || pkg.contains("keyboard")
+        pkg.contains("inputmethod") || pkg.contains("keyboard") || Launchers.isLauncherOrSystem(svc, pkg)
 
     /** يشتغل على خيط النصوص. */
     private fun scan() {
