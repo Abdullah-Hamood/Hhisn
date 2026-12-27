@@ -12,9 +12,15 @@
 
 الاستخدام: build_names.py OUT [--from-json DIR]  (--from-json للاختبار بدون إنترنت)
 """
-import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+import json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
-ENDPOINT = "https://query.wikidata.org/sparql"
+# الخدمة الرسمية أول، وQLever (نسخة من نفس بيانات Wikidata) لو الرسمية مقيّدة أو واقفة.
+ENDPOINTS = ["https://query.wikidata.org/sparql", "https://qlever.cs.uni-freiburg.de/api/wikidata"]
+PREFIXES = """PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+"""
 UA = "HisnNamesBuilder/1.0 (open-source on-device content filter; GPL-3.0)"
 PORN_ACTOR = "wd:Q488111"  # pornographic actor (يشمل الممثلات والممثلين)
 OCC = f"?p wdt:P106 ?occ . ?occ wdt:P279* {PORN_ACTOR} . ?p wdt:P31 wd:Q5 ."
@@ -29,17 +35,33 @@ QUERIES = {
 }
 
 
+def fetch_one(endpoint, q):
+    url = endpoint + "?" + urllib.parse.urlencode({"query": PREFIXES + q, "format": "json"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return json.load(r)
+
+
 def fetch(q):
-    url = ENDPOINT + "?" + urllib.parse.urlencode({"query": q, "format": "json"})
     last = None
-    for attempt in range(4):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                return json.load(r)
-        except Exception as e:  # الخدمة أحيانًا تتأخر
-            last = e
-            time.sleep(10 * (attempt + 1))
+    for endpoint in ENDPOINTS:
+        for attempt in range(4):
+            try:
+                data = fetch_one(endpoint, q)
+                print(f"ok {endpoint}: {len(data['results']['bindings'])} rows", flush=True)
+                time.sleep(65)  # الخدمة أحيانًا تسمح بطلب واحد بالدقيقة
+                return data
+            except urllib.error.HTTPError as e:
+                last = f"{endpoint}: {e}"
+                print("retry", last, flush=True)
+                if e.code in (429, 503, 502, 504):
+                    time.sleep(int(e.headers.get("Retry-After") or 0) or 70)
+                    continue
+                break
+            except Exception as e:
+                last = f"{endpoint}: {e}"
+                print("retry", last, flush=True)
+                time.sleep(20)
     raise SystemExit(f"wikidata failed: {last}")
 
 
