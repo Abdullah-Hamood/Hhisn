@@ -141,7 +141,15 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); handler.post(tick); lock.onResume() }
+    override fun onResume() {
+        super.onResume(); handler.post(tick); lock.onResume()
+        // رجع من إعداد «الظهور فوق التطبيقات»: لو وافق، نكمل تشغيل الفحص بدون ما يضغط مرة ثانية
+        if (overlayPending) {
+            overlayPending = false
+            if (Settings.canDrawOverlays(this)) { setGuardSwitch(true); startGuardFlow() }
+        }
+    }
+    private var overlayPending = false
     override fun onPause() { handler.removeCallbacks(tick); StatsStore.flush(this); super.onPause() }
 
     @Deprecated("Activity API")
@@ -475,6 +483,7 @@ class MainActivity : Activity() {
         if (!Settings.canDrawOverlays(this)) {
             Toast.makeText(this, R.string.need_overlay, Toast.LENGTH_LONG).show()
             setGuardSwitch(false)
+            overlayPending = true
             openOverlaySettings()
             return
         }
@@ -483,7 +492,7 @@ class MainActivity : Activity() {
         val intent = if (Build.VERSION.SDK_INT >= 34)
             mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
         else mpm.createScreenCaptureIntent()
-        try { startActivityForResult(intent, REQ_CAPTURE) } catch (_: Exception) { setGuardSwitch(false) }
+        try { startActivityForResult(intent, REQ_CAPTURE) } catch (ex: Exception) { setGuardSwitch(false); startFailed(ex.toString()) }
     }
 
     private fun onCaptureResult(resultCode: Int, data: Intent?) {

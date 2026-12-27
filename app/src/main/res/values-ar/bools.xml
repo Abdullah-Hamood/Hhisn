@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- العربية هي الأساس. values-en يقلبها true -->
+    <bool name="ui_is_en">false</bool>
+</resources>

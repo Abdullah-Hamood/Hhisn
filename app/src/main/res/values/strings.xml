@@ -54,7 +54,7 @@
     <string name="access_help">إذن «الظهور فوق التطبيقات» لازم. «مساعد حِصن» (إمكانية الوصول) يخلّيك تسحب الصفحة حتى فوق التغطية، ويشيل التغطيات لما تغيّر التطبيق، ولازم لفحص النصوص. يقرا النص على جهازك بس، وما يرسل ولا يحفظ أي شي.</string>
     <string name="btn_overlay">إذن الظهور</string>
     <string name="btn_access">مساعد حِصن</string>
-    <string name="need_overlay">فعّل إذن «الظهور فوق التطبيقات» لحِصن، وبعدين شغّل الفحص.</string>
+    <string name="need_overlay">دوّر على «حِصن» في القائمة وفعّل «الظهور فوق التطبيقات»، وبعدها ارجع والفحص يكمل تلقائي.</string>
     <string name="capture_denied">لازم توافق على «مشاركة الشاشة كاملة» عشان يشتغل الفحص.</string>
     <string name="guard_channel">فحص الشاشة</string>
     <string name="guard_notif">حِصن يفحص الشاشة على جهازك</string>

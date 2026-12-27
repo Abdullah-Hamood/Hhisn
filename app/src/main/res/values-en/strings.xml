@@ -53,7 +53,7 @@
     <string name="access_help">The “Display over other apps” permission is required. “Hisn assistant” (accessibility) lets you scroll the page even on top of a cover, removes covers when you switch apps, and is needed for text scanning. It reads text on your phone only and does not send or save anything.</string>
     <string name="btn_overlay">Display permission</string>
     <string name="btn_access">Hisn assistant</string>
-    <string name="need_overlay">Allow “Display over other apps” for Hisn, then start scanning.</string>
+    <string name="need_overlay">Find “Hisn” in the list and allow “Display over other apps”, then come back and scanning continues automatically.</string>
     <string name="capture_denied">You need to approve “Share entire screen” for scanning to work.</string>
     <string name="guard_channel">Screen scanning</string>
     <string name="guard_notif">Hisn is scanning the screen on your phone</string>
