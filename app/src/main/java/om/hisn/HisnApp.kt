@@ -3,7 +3,12 @@ package om.hisn
 import android.app.Application
 import android.content.Context
 
-/** بس عشان لغة الواجهة تنطبق على سياق التطبيق كامل (أندرويد أقدم من 13). */
+/** لغة الواجهة: العربي هو الأساس من أول تشغيل، وتنطبق على سياق التطبيق كامل. */
 class HisnApp : Application() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
+
+    override fun onCreate() {
+        super.onCreate()
+        Lang.ensureDefault(this)
+    }
 }

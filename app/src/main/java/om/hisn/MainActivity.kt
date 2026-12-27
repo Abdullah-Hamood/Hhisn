@@ -211,11 +211,11 @@ class MainActivity : Activity() {
         out.putString("page", page.name)
     }
 
-    /** اختيار لغة الواجهة: لغة الجوال / العربية / English. ما يحتاج رمز (ما يخفف الحماية). */
+    /** اختيار لغة الواجهة: العربية (الافتراضي) / English / لغة الجوال. ما يحتاج رمز (ما يخفف الحماية). */
     private fun setupLanguage() {
         val group = findViewById<RadioGroup>(R.id.groupLang)!!
         val idFor = mapOf(Lang.SYSTEM to R.id.langSystem, Lang.AR to R.id.langAr, Lang.EN to R.id.langEn)
-        group.check(idFor[Lang.choice(this)] ?: R.id.langSystem)
+        group.check(idFor[Lang.choice(this)] ?: R.id.langAr)
         group.setOnCheckedChangeListener { _, id ->
             val v = idFor.entries.firstOrNull { it.value == id }?.key ?: return@setOnCheckedChangeListener
             if (v != Lang.choice(this)) Lang.set(this, v)

@@ -10,7 +10,8 @@ import android.os.LocaleList
 import java.util.Locale
 
 /**
- * لغة الواجهة: لغة الجوال (الافتراضي) أو العربية أو الإنجليزية. بدون androidx.
+ * لغة الواجهة: العربية (الافتراضي دائمًا) أو الإنجليزية أو لغة الجوال. بدون androidx.
+ * أول تشغيل يطلع بالعربي حتى لو الجوال إنجليزي، والإنجليزي ترجمة يختارها المستخدم.
  *  - أندرويد 13 فما فوق: لغة التطبيق من النظام (LocaleManager)، وتظهر بعد في إعدادات أندرويد ← اللغات ← لغة التطبيق.
  *  - أقدم من 13: نغيّر الإعدادات (Configuration) لكل شاشة وخدمة في attachBaseContext.
  * العربية هي الأساس (values/)، والإنجليزية في values-en/. أي لغة جوال ثانية تطلع بالعربي.
@@ -20,6 +21,7 @@ object Lang {
     const val AR = "ar"
     const val EN = "en"
     private const val KEY = "ui_lang"
+    private const val INIT = "ui_lang_init"
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences("hisn", Context.MODE_PRIVATE)
 
@@ -31,7 +33,19 @@ object Lang {
             val l = lm?.applicationLocales
             if (l != null) return if (l.isEmpty) SYSTEM else norm(l[0].language)
         }
-        return norm(sp(ctx).getString(KEY, SYSTEM) ?: SYSTEM)
+        return norm(sp(ctx).getString(KEY, AR) ?: AR)
+    }
+
+    /** أول تشغيل: نثبّت العربي كلغة التطبيق (أندرويد 13+) قبل ما تنفتح أي شاشة. */
+    fun ensureDefault(ctx: Context) {
+        val p = sp(ctx)
+        if (p.getBoolean(INIT, false)) return
+        p.edit().putBoolean(INIT, true).putString(KEY, p.getString(KEY, AR) ?: AR).apply()
+        if (Build.VERSION.SDK_INT >= 33) {
+            val lm = ctx.getSystemService(LocaleManager::class.java) ?: return
+            val c = norm(p.getString(KEY, AR) ?: AR)
+            if (c != SYSTEM && lm.applicationLocales.isEmpty) lm.applicationLocales = LocaleList.forLanguageTags(c)
+        }
     }
 
     private fun norm(v: String) = when (v) { AR, EN -> v; else -> SYSTEM }
@@ -55,7 +69,7 @@ object Lang {
     /** للاستخدام في attachBaseContext (شاشات، خدمات، التطبيق، المستقبلات). */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= 33) return base
-        val c = norm(sp(base).getString(KEY, SYSTEM) ?: SYSTEM)
+        val c = norm(sp(base).getString(KEY, AR) ?: AR)
         if (c == SYSTEM) return base
         val loc = Locale.forLanguageTag(c)
         Locale.setDefault(loc)

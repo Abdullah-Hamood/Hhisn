@@ -323,10 +323,10 @@
 
     <!-- لغة الواجهة -->
     <string name="lang_title">اللغة</string>
-    <string name="lang_system">لغة الجوال (الافتراضي)</string>
-    <string name="lang_ar">العربية</string>
+    <string name="lang_system">لغة الجوال</string>
+    <string name="lang_ar">العربية (الافتراضي)</string>
     <string name="lang_en">English</string>
-    <string name="lang_help">لو لغة الجوال مو عربي ولا إنجليزي، حِصن يطلع بالعربي. الإشعارات اللي طالعة الحين ممكن تتغير لغتها بعد ما تعيد تشغيل الحماية.</string>
+    <string name="lang_help">حِصن بالعربي دائمًا إلا لو اخترت English. لو اخترت «لغة الجوال» والجوال مو عربي ولا إنجليزي، يطلع بالعربي. الإشعارات اللي طالعة الحين ممكن تتغير لغتها بعد ما تعيد تشغيل الحماية.</string>
 
     <!-- رسائل الأخطاء عند تحديث القوائم -->
     <string name="err_http">الخادم رد برمز %1$s</string>

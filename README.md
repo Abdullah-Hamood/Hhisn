@@ -6,13 +6,13 @@
 ## اللغة: عربي وإنجليزي (النسخة 0.8.0) · Languages: Arabic and English
 
 - الواجهة كاملة بالعربي (الأساس، `res/values/`) وبالإنجليزي (`res/values-en/`): كل النصوص، والإشعارات، وشاشة الرمز، وسجل محاولات الإيقاف، ومسودة إيميل شخص الثقة، ووصف قوائم الإعلانات، ورسائل أخطاء التحديث.
-- **تتبع لغة الجوال تلقائيًا**. لو لغة الجوال مو عربي ولا إنجليزي، يطلع بالعربي.
-- **خيار في الإعدادات ← إعدادات إضافية ← «اللغة»**: لغة الجوال (الافتراضي) / العربية / English. على أندرويد 13+ يستخدم لغة التطبيق من النظام (وتظهر بعد في إعدادات أندرويد ← لغة التطبيق)، وعلى الأقدم يغيّر لغة الشاشات والخدمات من داخل التطبيق (`Lang.kt`، بدون androidx).
+- **العربي هو الأساس**: يفتح بالعربي من أول تشغيل حتى لو الجوال إنجليزي، والإنجليزي ترجمة تختارها.
+- **خيار في الإعدادات ← إعدادات إضافية ← «اللغة»**: العربية (الافتراضي) / English / لغة الجوال. على أندرويد 13+ يستخدم لغة التطبيق من النظام (وتظهر بعد في إعدادات أندرويد ← لغة التطبيق)، وعلى الأقدم يغيّر لغة الشاشات والخدمات من داخل التطبيق (`Lang.kt`، بدون androidx).
 - الاتجاه يتبع اللغة: من اليمين لليسار بالعربي، ومن اليسار لليمين بالإنجليزي (start/end، وأسهم الرجوع والتالي تنقلب تلقائيًا).
 - الاسم: «حِصن» بالعربي و**Hisn** بالإنجليزي. الفلتر المحلي: «فلتر الحماية» / **Protection filter**.
 - قوائم الحجب وكلمات فحص النصوص محتوى مو واجهة، فما تغيّرت (فحص النصوص يشتغل على العربي والإنجليزي مثل قبل).
 
-> **English:** Hisn's interface is fully bilingual. It follows the phone language (Arabic or English; any other language falls back to Arabic), and you can pick Phone language / العربية / English under Settings → More settings → Language. Layouts mirror automatically (RTL for Arabic, LTR for English). Blocklists and text-scanning word lists are content and are unchanged.
+> **English:** Hisn's interface is fully bilingual. Arabic is the default from first launch, even on an English phone; English is a translation you choose under Settings → More settings → Language. Layouts mirror automatically (RTL for Arabic, LTR for English). Blocklists and text-scanning word lists are content and are unchanged.
 
 ## الواجهة والهوية (النسخة 0.7.0)
 
@@ -327,7 +327,7 @@ hisn/
 └─ README.md
 ```
 
-- اسم الحزمة: `om.hisn` · النسخة 0.8.0 · أقل نسخة أندرويد: 8.0 (API 26) · الهدف: أندرويد 15 (API 35).
+- اسم الحزمة: `om.hisn` · النسخة 0.8.1 · أقل نسخة أندرويد: 8.0 (API 26) · الهدف: أندرويد 15 (API 35).
 - المكتبات الخارجية: LiteRT (`com.google.ai.edge.litert:litert:1.0.1`) لنموذج الصور، وONNX Runtime (`com.microsoft.onnxruntime:onnxruntime-android:1.22.0`) لنموذج النصوص. ONNX Runtime يزيد حجم الـAPK تقريبًا 15-25 ميجا (**غير مؤكد**).
 
 ## حدود لازم تعرفها

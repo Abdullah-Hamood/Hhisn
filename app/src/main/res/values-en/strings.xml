@@ -309,10 +309,10 @@
     <string name="list_card_d">The list of porn sites the filter blocks, updated every week</string>
     <string name="onb_again">Setup steps</string>
     <string name="lang_title">Language</string>
-    <string name="lang_system">Phone language (default)</string>
-    <string name="lang_ar">العربية</string>
+    <string name="lang_system">Phone language</string>
+    <string name="lang_ar">العربية (default)</string>
     <string name="lang_en">English</string>
-    <string name="lang_help">If your phone language is neither Arabic nor English, Hisn shows in Arabic. Notifications already showing may change language after you restart the protection.</string>
+    <string name="lang_help">Hisn is always in Arabic unless you choose English. With «Phone language», any language other than Arabic or English shows in Arabic. Notifications already showing may change language after you restart the protection.</string>
     <string name="err_http">The server answered with code %1$s</string>
     <string name="err_net">Check your internet connection (%1$s)</string>
     <string name="err_list_short">The downloaded list is incomplete (%1$s)</string>

@@ -18,10 +18,8 @@
                 android:layout_gravity="start|center_vertical" android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_info" android:tint="@color/hisn_gold" android:contentDescription="@string/about" />
         </FrameLayout>
-        <ImageView android:layout_width="88dp" android:layout_height="88dp" android:layout_gravity="center_horizontal"
-            android:src="@drawable/ic_logo" android:contentDescription="@string/app_name" />
-        <om.hisn.StatusRing android:id="@+id/ring" android:layout_width="210dp" android:layout_height="210dp"
-            android:layout_gravity="center_horizontal" android:layout_marginTop="6dp" android:contentDescription="@string/ring_desc" />
+        <om.hisn.StatusRing android:id="@+id/ring" android:layout_width="230dp" android:layout_height="230dp"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="28dp" android:contentDescription="@string/ring_desc" />
         <TextView android:id="@+id/txtHomeStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:layout_marginTop="4dp" android:textSize="28sp" android:textStyle="bold"
             android:textColor="@color/hisn_text" android:text="@string/home_on" android:accessibilityLiveRegion="polite" />
@@ -225,9 +223,9 @@
                     android:layout_marginStart="12dp" style="@style/Hisn.Title" android:text="@string/lang_title" />
             </LinearLayout>
             <RadioGroup android:id="@+id/groupLang" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
-                <RadioButton android:id="@+id/langSystem" style="@style/Hisn.Radio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/lang_system" />
                 <RadioButton android:id="@+id/langAr" style="@style/Hisn.Radio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/lang_ar" />
                 <RadioButton android:id="@+id/langEn" style="@style/Hisn.Radio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/lang_en" />
+                <RadioButton android:id="@+id/langSystem" style="@style/Hisn.Radio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/lang_system" />
             </RadioGroup>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Help" android:text="@string/lang_help" />
         </LinearLayout>
