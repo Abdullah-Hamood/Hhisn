@@ -8,8 +8,20 @@ adb shell appops set om.hisn ACTIVATE_VPN allow
 adb logcat -c
 adb shell am start -W -n om.hisn/.MainActivity --ez hisn_test_start true
 ok=0
+# بعض نسخ أندرويد (15+) ما تقبل السماح المسبق بـ appops، فنضغط «موافق» في نافذة طلب الـVPN بنفسنا
+tap_ok() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 1
+  XML=$(adb shell cat /sdcard/ui.xml)
+  B=$(echo "$XML" | tr '>' '\n' | grep -i -E 'text="(OK|Ok|موافق)"|resource-id="android:id/button1"' | head -1 | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]*' | tr '\n' ' ')
+  [ -z "$B" ] && return 1
+  set -- $B
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+  echo "tapped VPN consent OK"
+}
+tapped=0
 for i in $(seq 1 90); do
   T=$(adb logcat -d -s HisnTrace:I)
+  if [ $tapped = 0 ] && echo "$T" | grep -q 'prepare -> asking'; then sleep 2; tap_ok && tapped=1; fi
   if echo "$T" | grep -q 'HisnTrace: ON'; then ok=1; break; fi
   if echo "$T" | grep -q 'ERROR'; then break; fi
   sleep 2

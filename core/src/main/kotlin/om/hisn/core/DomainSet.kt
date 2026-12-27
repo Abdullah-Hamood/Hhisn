@@ -76,22 +76,25 @@ class DomainSet private constructor(private val hashes: LongArray) {
         /** يدمج مجموعة مجموعات. */
         fun unionAll(sets: Iterable<DomainSet>): DomainSet = sets.fold(EMPTY) { acc, s -> acc.union(s) }
 
-        fun fromSequence(domains: Sequence<String>): DomainSet {
-            var arr = LongArray(1 shl 16)
+        /**
+         * [expected]: عدد تقريبي (أو مضبوط) للنطاقات. لو مضبوط، الذاكرة تكون مصفوفة وحدة بس
+         * (مهم للجوالات اللي ذاكرة التطبيق فيها صغيرة: مليون نطاق ≈ 8 ميجا).
+         */
+        fun fromSequence(domains: Sequence<String>, expected: Int = 1 shl 16): DomainSet {
+            var arr = LongArray(maxOf(expected, 16))
             var n = 0
             for (raw in domains) {
                 val d = Domains.normalize(raw) ?: continue
-                if (n == arr.size) arr = arr.copyOf(arr.size * 2)
+                if (n == arr.size) arr = arr.copyOf(arr.size + maxOf(arr.size / 4, 1024))
                 arr[n++] = Domains.hash64(d)
             }
-            val sorted = arr.copyOf(n)
-            sorted.sort()
+            java.util.Arrays.sort(arr, 0, n) // فرز في نفس المصفوفة بدون نسخة ثانية
             // إزالة المكرر
             var w = 0
-            for (i in sorted.indices) {
-                if (w == 0 || sorted[i] != sorted[w - 1]) sorted[w++] = sorted[i]
+            for (i in 0 until n) {
+                if (w == 0 || arr[i] != arr[w - 1]) arr[w++] = arr[i]
             }
-            return DomainSet(sorted.copyOf(w))
+            return DomainSet(if (w == arr.size) arr else arr.copyOf(w))
         }
 
         fun readFrom(input: InputStream): DomainSet = readData(DataInputStream(input.buffered()))

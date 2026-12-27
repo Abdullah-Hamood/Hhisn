@@ -51,11 +51,11 @@ object BlocklistStore {
             } catch (_: Exception) { /* نعيد البناء */ }
         }
         val set = try {
-            build(openSource(ctx))
+            build { openSource(ctx) }
         } catch (e: Exception) {
             // لو الملف المحدّث خربان نرجع للمضمّن
             downloaded(ctx).delete()
-            build(Assets.openText(ctx, ASSET))
+            build { Assets.openText(ctx, ASSET) }
         }
         val tmp = File(ctx.filesDir, "blocklist.bin.tmp")
         tmp.outputStream().use { set.writeTo(it) }
@@ -65,8 +65,11 @@ object BlocklistStore {
         return set
     }
 
-    private fun build(input: InputStream): DomainSet =
-        input.bufferedReader().useLines { DomainSet.fromSequence(BlocklistParser.parse(it)) }
+    /** قراءتين: الأولى تعدّ النطاقات، والثانية تعبي مصفوفة بالحجم المضبوط (أقل ذاكرة ممكنة). */
+    private fun build(open: () -> InputStream): DomainSet {
+        val count = open().bufferedReader().useLines { l -> BlocklistParser.parse(l).count() }
+        return open().bufferedReader().useLines { DomainSet.fromSequence(BlocklistParser.parse(it), count) }
+    }
 
     /** ينزّل أحدث قائمة. يرجع عدد النطاقات. يرمي استثناء برسالة بلغة الواجهة عند الفشل. */
     @Synchronized
