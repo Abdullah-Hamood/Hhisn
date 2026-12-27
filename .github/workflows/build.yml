@@ -57,6 +57,14 @@ jobs:
             ./gradlew --no-daemon :app:assembleRelease
           bash tools/ci/verify_release.sh "$(ls app/build/outputs/apk/release/*.apk | head -1)" --no-pin
           rm -f "$KS"
+          # الفحص نفسه لازم يرفض نسخة debug (debuggable + Android Debug + فيها x86)
+          if bash tools/ci/verify_release.sh "$(ls app/build/outputs/apk/debug/*.apk | head -1)" --no-pin; then
+            echo "::error::فحص الإصدار قبل نسخة debug بالغلط"; exit 1
+          else echo "OK: فحص الإصدار رفض نسخة debug زي المطلوب"; fi
+          # وبدون البصمة الثابتة لازم يرفض النشر
+          if bash tools/ci/verify_release.sh "$(ls app/build/outputs/apk/release/*.apk | head -1)"; then
+            echo "::error::فحص الإصدار قبل مفتاح غير المفتاح الثابت"; exit 1
+          else echo "OK: فحص الإصدار رفض مفتاح غير ثابت زي المطلوب"; fi
 
       - uses: actions/upload-artifact@v4
         with:
