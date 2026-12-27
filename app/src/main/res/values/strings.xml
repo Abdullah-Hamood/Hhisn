@@ -58,6 +58,9 @@
     <string name="allow_list_empty">ما سمحت لأي موقع. اضغط على موقع في السجل عشان تسمح له.</string>
     <string name="allow_remove_msg">ترجع تحجب هذا الموقع؟</string>
     <string name="allow_remove">رجّع الحجب</string>
+    <string name="ad_cover_label">إعلان مخفي</string>
+    <string name="set_ad_posts">تغبيش المنشورات الممولة</string>
+    <string name="set_ad_posts_d">أي منشور عليه «ممول» أو «إعلان» أو «Sponsored» في تويتر وإنستقرام وتيك توك وسناب ويوتيوب وفيسبوك يتغبّش. يحتاج «مساعد حِصن». إعلانات داخل الفيديو نفسه ما نقدر عليها، ولو التطبيق غيّر شكله ممكن تحتاج تحديث.</string>
     <string name="vpn_denied">لازم توافق على طلب «فلتر الحماية» عشان يشتغل الحجب. أندرويد يسميه VPN، بس هو فلتر داخل جهازك وما يمر على أي سيرفر.</string>
     <string name="other_vpn">في VPN ثاني شغّال. أطفه أول، وبعدين شغّل «فلتر الحماية» حق حِصن (أندرويد يسمح بواحد بس).</string>
 

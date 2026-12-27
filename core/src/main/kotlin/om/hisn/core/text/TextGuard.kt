@@ -6,12 +6,16 @@ import om.hisn.core.vision.Sensitivity
 /** نص عنصر واحد على الشاشة (من خدمة إمكانية الوصول) ومكانه. */
 class TextBlock(val text: String, val box: Box)
 
-/** منشور واحد (عنصر في قائمة/خلاصة) أو نص لحاله. box = مكان المنشور كامل. */
-class TextGroup(val box: Box, val blocks: List<TextBlock>) {
+/**
+ * منشور واحد (عنصر في قائمة/خلاصة) أو نص لحاله. box = مكان المنشور كامل.
+ * media = أماكن الصور والمقاطع داخل المنشور (لو فيه).
+ */
+class TextGroup(val box: Box, val blocks: List<TextBlock>, val media: List<Box> = emptyList()) {
     val text: String by lazy { blocks.joinToString("\n") { it.text } }
 }
 
-data class TextCover(val id: Int, val box: Box)
+/** ad = منشور ممول (إعلان)، مو إباحي. */
+data class TextCover(val id: Int, val box: Box, val ad: Boolean = false)
 
 data class TextGuardResult(
     val covers: List<TextCover>,
@@ -22,6 +26,8 @@ data class TextGuardResult(
     val modelRuns: Int,
     /** فيه نصوص ما لحقنا نفحصها بالنموذج: افحص مرة ثانية قريب. */
     val pending: Boolean,
+    /** منشورات ممولة جديدة (ما انحسبت قبل). */
+    val newAds: Int = 0,
 )
 
 /**
@@ -37,6 +43,8 @@ class TextGuard(val scorer: ExplicitScorer, var judge: SemanticJudge? = null) {
     var minModelChars = 40
     /** المنشور اللي يغطي أكثر من هالنسبة من الشاشة نتعامل مع فقراته وحدة وحدة. */
     var largeGroupFraction = 0.6
+    /** أكبر غطاء لمنشور بدون صورة/مقطع (نسبة من الشاشة). أكبر من كذا نغطي الأسطر الإباحية بس. */
+    var maxPlainCoverFraction = 0.25
 
     private val cache = object : LinkedHashMap<Long, TextVerdict>(256, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, TextVerdict>?) = size > 800
@@ -77,25 +85,56 @@ class TextGuard(val scorer: ExplicitScorer, var judge: SemanticJudge? = null) {
 
     fun searchAction(text: String): SearchAction = scorer.searchAction(text, sensitivity)
 
-    fun analyze(groups: List<TextGroup>, screenW: Int, screenH: Int): TextGuardResult {
+    /**
+     * [explicitSearch]: الشاشة نتائج بحث إباحي (مثل بحث في تويتر): نغبّش كل صورة/مقطع في النتائج،
+     * حتى لو المنشور نفسه ما فيه كلمة صريحة.
+     */
+    fun analyze(groups: List<TextGroup>, screenW: Int, screenH: Int, hideAds: Boolean = false,
+                explicitSearch: Boolean = false): TextGuardResult {
         budgetLeft = modelBudget; pending = false; runs = 0
         val screen = Box(0, 0, screenW, screenH)
         val covers = ArrayList<TextCover>()
         var full = false
         var newHits = 0
+        var newAds = 0
         // المنشورات اللي فوق (أقرب للعين) أول
         for (g in groups.sortedBy { it.box.top }) {
             if (g.blocks.isEmpty()) continue
             val text = g.text
             if (text.isBlank()) continue
             val gh = hash(text)
+            // منشور ممول: نغبّشه كامل (هو إعلان، مو جزء منه)، بس لو حجمه معقول (مو صفحة كاملة)
+            if (hideAds && Sponsored.isSponsored(g)) {
+                val box = g.box.intersect(screen)
+                if (!box.isEmpty && box.area <= largeGroupFraction * screen.area) {
+                    covers += TextCover(idOf(gh xor 0x5A5A5A5AL), box, ad = true)
+                    if (flagged.put(gh xor 0x5A5A5A5AL, true) == null) newAds++
+                }
+                continue
+            }
             val v = verdictBudgeted(text) ?: continue
-            if (!v.explicit) continue
+            if (!v.explicit) {
+                if (explicitSearch && g.media.isNotEmpty()) {
+                    for ((i, m) in g.media.withIndex()) {
+                        val mb = m.intersect(g.box).intersect(screen)
+                        if (!mb.isEmpty) covers += TextCover(idOf(gh xor (0x2545F4914F6CDD1DL * (i + 1))), mb)
+                    }
+                    if (flagged.put(gh, true) == null) newHits++
+                }
+                continue
+            }
             if (flagged.put(gh, true) == null) newHits++
             val box = g.box.intersect(screen)
             if (box.isEmpty) continue
             val large = box.area > largeGroupFraction * screen.area
-            if (!large) { covers += TextCover(idOf(gh), box); continue }
+            if (!large) {
+                // مرتب: نغبّش الصورة/المقطع اللي في المنشور + الأسطر اللي فيها الكلام الإباحي بس، مو المنشور كامل
+                val parts = precise(g, gh, screen)
+                if (parts.isNotEmpty()) { covers += parts; continue }
+                // ما لقينا جزء محدد (الكلام موزع): نغطي المنشور لو صغير، وإلا ما نغطي صندوق كبير
+                if (box.area <= maxPlainCoverFraction * screen.area) covers += TextCover(idOf(gh), box)
+                continue
+            }
             // صفحة كبيرة: نغطي الفقرات الإباحية بس
             var n = 0
             for (b in g.blocks) {
@@ -108,7 +147,23 @@ class TextGuard(val scorer: ExplicitScorer, var judge: SemanticJudge? = null) {
             }
             if (n == 0 || n >= 3) full = true
         }
-        return TextGuardResult(covers, full, newHits, runs, pending)
+        return TextGuardResult(covers, full, newHits, runs, pending, newAds)
+    }
+
+    /** أجزاء المنشور اللي تنغطى: كل صورة/مقطع فيه، والأسطر اللي فيها إشارة من القوائم. */
+    private fun precise(g: TextGroup, gh: Long, screen: Box): List<TextCover> {
+        val out = ArrayList<TextCover>()
+        for ((i, m) in g.media.withIndex()) {
+            val mb = m.intersect(g.box).intersect(screen)
+            if (!mb.isEmpty) out += TextCover(idOf(gh xor (0x9E3779B97F4A7C15uL.toLong() * (i + 1))), mb)
+        }
+        for (b in g.blocks) {
+            val bb = b.box.intersect(screen)
+            if (bb.isEmpty) continue
+            val lv = scorer.score(b.text, sensitivity)
+            if (lv.explicit || (lv.anySignal && lv.score > 0)) out += TextCover(idOf(hash(b.text) xor gh), bb)
+        }
+        return out
     }
 
     companion object {

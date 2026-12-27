@@ -760,6 +760,17 @@ class MainActivity : Activity() {
             prefs.adsEnabled = on
             applyAds()
         }
+        // تغبيش المنشورات الممولة: مستقل، وإطفاؤه ما يحتاج رمز (ما يخفف الحجب الإباحي)
+        findViewById<Switch>(R.id.switchAdPosts)!!.apply {
+            isChecked = prefs.feedAdsHide
+            setOnCheckedChangeListener { _, on ->
+                prefs.feedAdsHide = on
+                if (on && HisnAccessService.instance == null) {
+                    Toast.makeText(this@MainActivity, R.string.text_needs_access, Toast.LENGTH_LONG).show()
+                    PhoneHelp.openAccessibility(this@MainActivity)
+                }
+            }
+        }
         val box = findViewById<LinearLayout>(R.id.adsListBox)!!
         for (l in AdLists.ALL) {
             val en = Lang.isEn(this)

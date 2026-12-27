@@ -188,6 +188,13 @@
                 <Switch android:id="@+id/switchAds" android:layout_width="wrap_content" android:layout_height="wrap_content" />
             </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Help" android:text="@string/ads_help" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp">
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Title" android:textSize="15sp" android:text="@string/set_ad_posts" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Help" android:layout_marginTop="2dp" android:text="@string/set_ad_posts_d" />
+                </LinearLayout>
+                <Switch android:id="@+id/switchAdPosts" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
             <TextView android:id="@+id/txtAds" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Help" android:layout_marginTop="8dp" android:textSize="14sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Title" android:text="@string/ads_lists_title" android:layout_marginTop="12dp" android:textSize="14sp" />
             <LinearLayout android:id="@+id/adsListBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />

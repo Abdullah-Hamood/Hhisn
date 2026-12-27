@@ -59,6 +59,9 @@
     <string name="allow_list_empty">You have not allowed any site. Tap a site in the log to allow it.</string>
     <string name="allow_remove_msg">Block this site again?</string>
     <string name="allow_remove">Block again</string>
+    <string name="ad_cover_label">Ad hidden</string>
+    <string name="set_ad_posts">Blur sponsored posts</string>
+    <string name="set_ad_posts_d">Any post marked “Sponsored”, “Ad” or “Promoted” in X, Instagram, TikTok, Snapchat, YouTube and Facebook gets blurred. Needs the Hisn assistant. Ads inside a video itself cannot be blocked, and app redesigns may need an update.</string>
     <string name="vpn_denied">You need to approve the “Protection filter” request for blocking to work. Android calls it a VPN, but it is a filter inside your phone and does not go through any server.</string>
     <string name="other_vpn">Another VPN is running. Turn it off first, then start Hisn\'s “Protection filter” (Android allows only one).</string>
     <string name="guard_title">Screen scanning (images and video)</string>

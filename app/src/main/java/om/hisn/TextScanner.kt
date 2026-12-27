@@ -35,6 +35,7 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
         private const val MAX_GROUP_CHARS = 4000
         val postsHidden = AtomicLong()
         val searchesStopped = AtomicLong()
+        val adPostsHidden = AtomicLong()
         val scans = AtomicLong()
         @Volatile var modelLoaded = false; private set
         @Volatile var listVersion = ""; private set
@@ -59,6 +60,11 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
     /** كم مرة متتالية الشاشة ما تغيّرت (فيديو شغّال مثلًا): نبطّئ الفحص عشان البطارية. */
     @Volatile private var idleStreak = 0
     private var lastSig = 0L
+    /** آخر بحث إباحي (التطبيق ووقته): نتائجه تتغبّش صورها ومقاطعها. */
+    @Volatile private var explicitSearchPkg: String? = null
+    @Volatile private var explicitSearchAt = 0L
+    /** نصوص خانات البحث اللي على الشاشة الحين (تتعبى وقت القراءة). */
+    private val searchOnScreen = ArrayList<String>()
 
     init {
         wh.post {
@@ -125,11 +131,16 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
         try {
             if (ignored(root.packageName?.toString())) { main.post { overlay.update(emptyList()) }; return }
             measure()
+            searchOnScreen.clear()
             val groups = collect(root)
+            val pkg = root.packageName?.toString()
+            val now = SystemClock.uptimeMillis()
+            val explicitSearch = searchOnScreen.any { g.searchAction(it) != SearchAction.NONE } ||
+                (pkg != null && pkg == explicitSearchPkg && now - explicitSearchAt < 180_000)
             var sig = 17L
             for (gr in groups) sig = sig * 31 + TextGuard.hash(gr.text) + gr.box.top
             g.sensitivity = prefs.sensitivity
-            val res = g.analyze(groups, screenW, screenH)
+            val res = g.analyze(groups, screenW, screenH, hideAds = prefs.feedAdsHide, explicitSearch = explicitSearch)
             idleStreak = if (sig == lastSig && res.covers.isEmpty()) idleStreak + 1 else 0
             lastSig = sig
             scans.incrementAndGet()
@@ -137,11 +148,16 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             if (res.newHits > 0) {
                 postsHidden.addAndGet(res.newHits.toLong())
                 // المرحلة 4: نخبر «تنظيف الصفحة» (يسحب/يخفي/يحظر حسب الإعدادات)
-                if (!res.fullScreen) feed?.onDetected(root.packageName?.toString(), res.covers.map { it.box })
+                if (!res.fullScreen) feed?.onDetected(root.packageName?.toString(), res.covers.filter { !it.ad }.map { it.box })
+            }
+            if (res.newAds > 0) {
+                adPostsHidden.addAndGet(res.newAds.toLong())
+                StatsStore.add(svc, om.hisn.core.stats.StatKind.ADS, res.newAds.toLong())
             }
             val mode = prefs.guardMode
             val label = svc.getString(R.string.text_cover_label)
-            val specs = res.covers.map { CoverOverlay.Spec(it.id, it.box, null, 0, 0, label = label, soft = mode == GuardMode.BLUR) }
+            val adLabel = svc.getString(R.string.ad_cover_label)
+            val specs = res.covers.map { CoverOverlay.Spec(it.id, it.box, null, 0, 0, label = if (it.ad) adLabel else label, soft = it.ad || mode == GuardMode.BLUR) }
             val leave = mode == GuardMode.EXIT && res.newHits > 0
             val full = res.fullScreen
             main.post {
@@ -161,7 +177,16 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
 
     private class GroupBuilder(val box: Box) {
         val blocks = ArrayList<TextBlock>()
+        val media = ArrayList<Box>()
         var chars = 0
+    }
+
+    /** صورة أو مقطع (حسب نوع العنصر)، وحجمه معقول (مو أيقونة). */
+    private fun isMedia(n: AccessibilityNodeInfo, b: Box): Boolean {
+        val cls = n.className?.toString().orEmpty()
+        val media = cls.contains("Image", true) || cls.contains("Video", true) || cls.contains("Surface", true) ||
+            cls.contains("Texture", true) || cls.contains("Player", true)
+        return media && b.width >= screenW / 4 && b.height >= screenH / 12
     }
 
     private fun collect(root: AccessibilityNodeInfo): List<TextGroup> {
@@ -176,6 +201,12 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             var g = group
             // عنصر في قائمة (منشور في الخلاصة) = مجموعة جديدة
             if (parentIsList) { g = GroupBuilder(boxOf(n)); groups += g }
+            if (g != null) { val mb = boxOf(n); if (isMedia(n, mb)) g.media += mb }
+            if (n.isEditable && !n.isPassword && looksLikeSearch(n)) {
+                val q = n.text?.toString()?.trim().orEmpty()
+                val hint = if (Build.VERSION.SDK_INT >= 26) n.hintText?.toString() else null
+                if (q.isNotEmpty() && q != hint) searchOnScreen += q
+            }
             if (!n.isPassword && !n.isEditable) {
                 val t = n.text?.toString()?.trim().orEmpty()
                 val d = n.contentDescription?.toString()?.trim().orEmpty()
@@ -200,7 +231,7 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             }
         }
         visit(root, 0, null, false)
-        return groups.filter { it.blocks.isNotEmpty() && !it.box.isEmpty }.map { TextGroup(it.box, it.blocks) }
+        return groups.filter { it.blocks.isNotEmpty() && !it.box.isEmpty }.map { TextGroup(it.box, it.blocks, it.media) }
     }
 
     @Suppress("DEPRECATION")
@@ -237,6 +268,8 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             g.sensitivity = prefs.sensitivity
             val action = g.searchAction(text)
             if (action == SearchAction.NONE) return
+            // بحث إباحي: نتائجه (في نفس التطبيق، 3 دقايق) تتغبّش صورها ومقاطعها
+            explicitSearchPkg = node.packageName?.toString(); explicitSearchAt = SystemClock.uptimeMillis()
             val mode = prefs.searchMode
             if (mode == SearchMode.OFF) return
             val clear = action == SearchAction.CLEAR && mode == SearchMode.CLEAR

@@ -123,6 +123,11 @@ class Prefs(ctx: Context) {
 
     // ---- المرحلة 6: حجب الإعلانات (مفتاح مستقل عن الحجب الإباحي) ----
 
+    /** تغبيش المنشورات الممولة (إعلانات داخل الخلاصة) في تويتر وإنستقرام وغيرها. يحتاج «مساعد حِصن». */
+    var feedAdsHide: Boolean
+        get() = sp.getBoolean("feed_ads_hide", true)
+        set(v) = sp.edit().putBoolean("feed_ads_hide", v).apply()
+
     var adsEnabled: Boolean
         get() = sp.getBoolean("ads_enabled", true)
         set(v) = sp.edit().putBoolean("ads_enabled", v).apply()

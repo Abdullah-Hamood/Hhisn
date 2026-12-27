@@ -147,7 +147,8 @@ class TextTest {
         val g = TextGuard(scorer)
         val r = g.analyze(listOf(group(0, 500, "صباح الخير"), group(500, 500, "افلام سكس", "رابط"), group(1000, 400, "مباراة اليوم")), 1080, 2400)
         assertEquals(1, r.covers.size)
-        assertEquals(Box(0, 500, 1080, 1000), r.covers[0].box)
+        // الشكل المرتب: السطر الإباحي بس، مو المنشور كامل
+        assertEquals(Box(0, 500, 1080, 600), r.covers[0].box)
         assertFalse(r.fullScreen)
         assertEquals(1, r.newHits)
         // نفس المنشور بعد السحب: نفس الرقم، مكان جديد، مو «جديد»
