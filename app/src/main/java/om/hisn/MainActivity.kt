@@ -139,6 +139,10 @@ class MainActivity : Activity() {
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
         }
+        // اختبار المحاكيات في جت هب (نسخ debug بس): يشغّل نفس مسار زر «تشغيل الحماية»
+        val debuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (debuggable && intent?.getBooleanExtra("hisn_test_start", false) == true &&
+            HisnVpnService.state == HisnVpnService.Companion.State.OFF) askVpnAndStart()
     }
 
     override fun onResume() {
