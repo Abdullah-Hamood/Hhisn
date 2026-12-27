@@ -48,7 +48,7 @@ object AdBlockStore {
     private fun openSource(ctx: Context, l: AdList, preferDownloaded: Boolean = true): InputStream {
         val d = downloaded(ctx, l)
         return if (preferDownloaded && d.exists()) GZIPInputStream(d.inputStream().buffered())
-        else GZIPInputStream(ctx.assets.open("ads/${l.bundledAsset ?: throw IllegalStateException(ctx.getString(R.string.err_not_downloaded))}").buffered())
+        else Assets.openText(ctx, "ads/${l.bundledAsset ?: throw IllegalStateException(ctx.getString(R.string.err_not_downloaded))}")
     }
 
     private fun build(input: InputStream): AdRuleSet = input.bufferedReader().useLines { AdRules.build(it) }

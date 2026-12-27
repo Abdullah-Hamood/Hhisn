@@ -17,7 +17,7 @@ done
 echo "===== HisnTrace ====="
 adb logcat -d -s HisnTrace:I | tail -40
 echo "===== errors ====="
-adb logcat -d AndroidRuntime:E HisnVpn:V ActivityManager:W '*:S' | tail -60
+adb logcat -d AndroidRuntime:E Hisn:V ActivityManager:W '*:S' | tail -60
 echo "===== vpn ====="
 adb shell dumpsys connectivity | grep -i -m5 'VPN' || true
 if [ $ok = 1 ]; then echo "SMOKE OK"; else echo "SMOKE FAILED"; exit 1; fi

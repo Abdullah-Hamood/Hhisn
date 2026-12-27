@@ -37,7 +37,7 @@ object BlocklistStore {
     private fun openSource(ctx: Context): InputStream {
         val d = downloaded(ctx)
         return if (d.exists()) GZIPInputStream(d.inputStream().buffered())
-        else GZIPInputStream(ctx.assets.open(ASSET).buffered())
+        else Assets.openText(ctx, ASSET)
     }
 
     @Synchronized
@@ -55,7 +55,7 @@ object BlocklistStore {
         } catch (e: Exception) {
             // لو الملف المحدّث خربان نرجع للمضمّن
             downloaded(ctx).delete()
-            build(GZIPInputStream(ctx.assets.open(ASSET).buffered()))
+            build(Assets.openText(ctx, ASSET))
         }
         val tmp = File(ctx.filesDir, "blocklist.bin.tmp")
         tmp.outputStream().use { set.writeTo(it) }
