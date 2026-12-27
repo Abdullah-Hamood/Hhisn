@@ -14,7 +14,19 @@ class AllowTest {
     @Test fun builtinHasBoth() {
         assertTrue("unizwa.edu.om" in BuiltinAllow.DOMAINS)
         assertTrue("metrostate.edu" in BuiltinAllow.DOMAINS)
-        assertEquals(2, BuiltinAllow.DOMAINS.size)
+        assertEquals(34, BuiltinAllow.DOMAINS.size)
+    }
+
+    @Test fun reviewedUniversitiesAndGovAllowedPornLookingStayBlocked() {
+        val keepBlocked = listOf("659.freepass.zzz.sci.edu", "pornpass2110.cid.edu", "jutiporn.ac.th",
+            "namporn.ac.th", "sextelefon.edu.pl", "xnxx.ac", "erome.ac")
+        val list = DomainSet.of(BuiltinAllow.DOMAINS + keepBlocked)
+        val p = policy(list)
+        for (d in BuiltinAllow.DOMAINS) assertEquals(Decision.Forward, p.decide(d), d)
+        assertEquals(Decision.Forward, p.decide("www.handong.edu"))
+        for (d in keepBlocked) assertEquals(Decision.Block(Decision.Reason.BLOCKLIST), p.decide(d), d)
+        // كل الاستثناءات نطاقات صالحة ومو مكررة
+        for (d in BuiltinAllow.DOMAINS) assertEquals(d, Domains.normalize(d))
     }
 
     @Test fun builtinPassesBeforeAndAfterUpdate() {
