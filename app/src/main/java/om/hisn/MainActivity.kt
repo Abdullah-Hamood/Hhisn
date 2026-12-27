@@ -201,12 +201,14 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btnLockBack)!!.setOnClickListener { show(Page.SETTINGS) }
         findViewById<View>(R.id.btnLockDone)!!.setOnClickListener { show(Page.SETTINGS) }
         findViewById<View>(R.id.btnOnbAgain)!!.setOnClickListener { show(Page.ONBOARDING) }
+        findViewById<View>(R.id.btnPhoneHelp)!!.setOnClickListener { PhoneHelp.show(this) }
+        findViewById<View>(R.id.btnOnbHelp)!!.setOnClickListener { PhoneHelp.show(this) }
 
         // البداية: خطوات الصلاحيات
         findViewById<Button>(R.id.btnOnbVpn)!!.setOnClickListener { if (HisnVpnService.state == HisnVpnService.Companion.State.OFF) askVpnAndStart() }
         findViewById<Button>(R.id.btnOnbCap)!!.setOnClickListener { if (!ScreenGuardService.running) startGuardFlow() }
         findViewById<Button>(R.id.btnOnbAcc)!!.setOnClickListener {
-            try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
+            PhoneHelp.openAccessibility(this)
         }
         findViewById<Button>(R.id.btnOnbAdm)!!.setOnClickListener { if (!HisnAdmin.isActive(this)) requestAdmin() }
         findViewById<Button>(R.id.btnOnbNext)!!.setOnClickListener { prefs.onboarded = true; show(Page.HOME) }
@@ -497,7 +499,7 @@ class MainActivity : Activity() {
         gatedSwitch(saver, weakWhenOn = true) { prefs.batterySaver = it }
         findViewById<Button>(R.id.btnOverlay)!!.setOnClickListener { openOverlaySettings() }
         findViewById<Button>(R.id.btnAccess)!!.setOnClickListener {
-            try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
+            PhoneHelp.openAccessibility(this)
         }
     }
 
@@ -563,7 +565,7 @@ class MainActivity : Activity() {
             prefs.textGuardEnabled = on
             if (on && HisnAccessService.instance == null) {
                 Toast.makeText(this, R.string.text_needs_access, Toast.LENGTH_LONG).show()
-                try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
+                PhoneHelp.openAccessibility(this)
             }
         }
         findViewById<RadioButton>(when (prefs.searchMode) {
@@ -573,7 +575,7 @@ class MainActivity : Activity() {
             prefs.searchMode = when (id) { R.id.searchWarn -> SearchMode.WARN; R.id.searchOff -> SearchMode.OFF; else -> SearchMode.CLEAR }
         }
         findViewById<Button>(R.id.btnAccessText)!!.setOnClickListener {
-            try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
+            PhoneHelp.openAccessibility(this)
         }
     }
 

@@ -262,6 +262,7 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Help" android:text="@string/always_on_help" />
             <Button android:id="@+id/btnVpnSettings" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Hisn.Button.Ghost" android:layout_marginTop="8dp" android:text="@string/open_vpn_settings" />
             <Button android:id="@+id/btnOnbAgain" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Hisn.Button.Ghost" android:layout_marginTop="8dp" android:text="@string/onb_again" />
+            <Button android:id="@+id/btnPhoneHelp" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Hisn.Button.Ghost" android:layout_marginTop="8dp" android:text="@string/help_button" />
         </LinearLayout>
         <LinearLayout style="@style/Hisn.Card">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
@@ -468,6 +469,8 @@
                     style="@style/Hisn.Help" android:layout_marginTop="0dp" android:text="@string/onb_note" />
             </LinearLayout>
         </LinearLayout>
+        <Button android:id="@+id/btnOnbHelp" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            style="@style/Hisn.Button.Ghost" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:text="@string/help_button" />
         <Button android:id="@+id/btnOnbNext" android:layout_width="match_parent" android:layout_height="wrap_content"
             style="@style/Hisn.Button.Gold" android:layout_marginTop="18dp" android:layout_marginStart="24dp" android:layout_marginEnd="24dp"
             android:text="@string/onb_next" android:drawableEnd="@drawable/ic_chevron" />

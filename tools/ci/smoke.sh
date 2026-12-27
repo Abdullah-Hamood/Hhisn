@@ -12,7 +12,10 @@ ok=0
 tap_ok() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 1
   XML=$(adb shell cat /sdcard/ui.xml)
-  B=$(echo "$XML" | tr '>' '\n' | grep -i -E 'text="(OK|Ok|موافق)"|resource-id="android:id/button1"' | head -1 | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]*' | tr '\n' ' ')
+  # نافذة «التطبيق لا يستجيب» من المحاكي نفسه: نضغط «انتظار» أول
+  PAT='text="(OK|Ok|موافق)"|resource-id="android:id/button1"'
+  echo "$XML" | grep -q "isn't responding" && PAT='text="Wait"'
+  B=$(echo "$XML" | tr '>' '\n' | grep -i -E "$PAT" | head -1 | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '[0-9]*' | tr '\n' ' ')
   [ -z "$B" ] && return 1
   set -- $B
   adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
@@ -21,7 +24,7 @@ tap_ok() {
 tapped=0
 for i in $(seq 1 90); do
   T=$(adb logcat -d -s HisnTrace:I)
-  if [ $tapped -lt 4 ] && echo "$T" | grep -q 'prepare -> asking' && [ $((i % 2)) = 0 ]; then
+  if [ $tapped -lt 8 ] && echo "$T" | grep -q 'prepare -> asking' && [ $((i % 2)) = 0 ]; then
     sleep 1; tap_ok && tapped=$((tapped + 1))
   fi
   if echo "$T" | grep -q 'HisnTrace: ON'; then ok=1; break; fi
