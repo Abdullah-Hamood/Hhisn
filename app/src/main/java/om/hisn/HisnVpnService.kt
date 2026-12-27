@@ -184,6 +184,8 @@ class HisnVpnService : VpnService() {
     private fun buildPolicy(list: DomainSet, ads: AdRuleSet) = DnsPolicy(
         blocklist = list,
         rewrites = SafeSearch.rewrites(google = true, youtubeStrict = prefs.youtubeStrict, bing = true),
+        // الاستثناءات المدمجة + اللي سمح لها المستخدم (تنطبق بعد أي تحديث للقائمة)
+        allow = om.hisn.core.BuiltinAllow.DOMAINS + prefs.siteAllow,
         ads = ads.block,
         adsAllow = ads.allow,
         adsUserAllow = prefs.adsUserAllow,

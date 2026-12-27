@@ -133,6 +133,11 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putStringSet("ads_lists", v.toSet()).apply()
 
     /** نطاقات سمح لها المستخدم من الإعلانات (ما تأثر على الحجب الإباحي). */
+    /** مواقع سمح لها المستخدم من سجل المحجوب (بعد رمز القفل). تمر على القائمة الإباحية بس. */
+    var siteAllow: Set<String>
+        get() = sp.getStringSet("site_allow", null)?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("site_allow", v.toSet()).apply()
+
     var adsUserAllow: Set<String>
         get() = sp.getStringSet("ads_user_allow", null)?.toSet() ?: emptySet()
         set(v) = sp.edit().putStringSet("ads_user_allow", v.toSet()).apply()

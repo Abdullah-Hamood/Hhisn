@@ -1,4 +1,5 @@
-# يبني نسخة APK للتجربة (debug) مع كل push، ويرفعها كملف مرفق (artifact) في صفحة التشغيل.
+# مع كل push: يبني نسخة debug للتجربة (artifact) ويجربها على محاكيات، ويتأكد إن نسخة الإصدار تنبني صح بمفتاح مؤقت.
+# لما ينتشر إصدار (Release): يبني نسخة release موقّعة بالمفتاح الثابت من Secrets، يفحصها، ويرفقها بالإصدار.
 name: build
 
 on:
@@ -45,6 +46,18 @@ jobs:
           sh tools/sync_values_ar.sh
           ./gradlew --no-daemon :app:assembleDebug
 
+      # تجربة نسخة الإصدار بمفتاح مؤقت (ينحذف بعدها): نتأكد إنها تنبني، مو debuggable، وما فيها x86
+      - name: تجربة نسخة الإصدار (مفتاح مؤقت)
+        if: github.event_name != 'release'
+        run: |
+          KS="$RUNNER_TEMP/ci-test.jks"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias citest -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass citestpass -keypass citestpass -dname "CN=Hisn CI test only"
+          HISN_KEYSTORE_PATH="$KS" HISN_KEYSTORE_PASSWORD=citestpass HISN_KEY_ALIAS=citest HISN_KEY_PASSWORD=citestpass \
+            ./gradlew --no-daemon :app:assembleRelease
+          bash tools/ci/verify_release.sh "$(ls app/build/outputs/apk/release/*.apk | head -1)" --no-pin
+          rm -f "$KS"
+
       - uses: actions/upload-artifact@v4
         with:
           name: hisn-debug-apk
@@ -83,23 +96,54 @@ jobs:
           disable-animations: true
           script: bash tools/ci/smoke.sh
 
-  # لما ينتشر إصدار (Release): يرفق فيه الـAPK باسم hisn-<النسخة>.apk
+  # لما ينتشر إصدار (Release): نسخة release موقّعة بالمفتاح الثابت، تنفحص، وبعدين تنرفق
   release:
     if: github.event_name == 'release'
-    needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          name: hisn-debug-apk
-          path: apk
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: نموذج المعنى للنصوص
+        continue-on-error: true
+        run: |
+          pip install huggingface_hub onnx onnxruntime numpy "tokenizers<1"
+          python3 tools/textmodel/build_text_model.py
+      - name: مفتاح التوقيع من Secrets
+        env:
+          KS_B64: ${{ secrets.HISN_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::ما في مفتاح توقيع (HISN_KEYSTORE_BASE64). النشر وقف."; exit 1; fi
+          # نقبل base64 من PowerShell أو certutil (نشيل سطور BEGIN/END والمسافات)
+          printf '%s' "$KS_B64" | grep -v -- '-----' | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "HISN_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: بناء نسخة الإصدار
+        env:
+          HISN_KEYSTORE_PASSWORD: ${{ secrets.HISN_KEYSTORE_PASSWORD }}
+          HISN_KEY_ALIAS: ${{ secrets.HISN_KEY_ALIAS }}
+          HISN_KEY_PASSWORD: ${{ secrets.HISN_KEY_PASSWORD }}
+        run: |
+          sh tools/sync_values_ar.sh
+          ./gradlew --no-daemon :app:assembleRelease
+      - name: فحص قبل النشر (مو debuggable، مو Android Debug، البصمة الثابتة، بدون x86)
+        run: bash tools/ci/verify_release.sh "$(ls app/build/outputs/apk/release/*.apk | head -1)"
       - name: إرفاق الـAPK بالإصدار
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${{ github.event.release.tag_name }}"
           ver="${tag#v}"
-          cp "$(ls apk/*.apk | head -1)" "hisn-${ver}.apk"
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" "hisn-${ver}.apk"
           gh release upload "$tag" "hisn-${ver}.apk" --repo "${{ github.repository }}" --clobber
+      - name: حذف المفتاح من الجهاز
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"

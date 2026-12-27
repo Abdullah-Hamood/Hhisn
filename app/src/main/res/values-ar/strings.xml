@@ -48,6 +48,16 @@
     <string name="help_autostart">التشغيل التلقائي</string>
     <string name="help_battery_btn">البطارية</string>
     <string name="help_open_access">فتح الوصول</string>
+    <string name="allow_title">السماح لـ %1$s؟</string>
+    <string name="allow_msg">لو هذا الموقع انحجب بالغلط (مثل موقع جامعة أو جهة رسمية)، تقدر تسمح له. البحث الآمن وباقي الحماية يظلون شغّالين. يحتاج رمز القفل لو القفل مضبوط.</string>
+    <string name="allow_yes">السماح لموقع</string>
+    <string name="allow_done">انسمح لـ %1$s</string>
+    <string name="allow_already">هذا الموقع مسموح أصلًا</string>
+    <string name="lock_reason_allow">السماح لموقع محجوب يحتاج رمز شخص الثقة.</string>
+    <string name="allow_list_title">المواقع المسموحة</string>
+    <string name="allow_list_empty">ما سمحت لأي موقع. اضغط على موقع في السجل عشان تسمح له.</string>
+    <string name="allow_remove_msg">ترجع تحجب هذا الموقع؟</string>
+    <string name="allow_remove">رجّع الحجب</string>
     <string name="vpn_denied">لازم توافق على طلب «فلتر الحماية» عشان يشتغل الحجب. أندرويد يسميه VPN، بس هو فلتر داخل جهازك وما يمر على أي سيرفر.</string>
     <string name="other_vpn">في VPN ثاني شغّال. أطفه أول، وبعدين شغّل «فلتر الحماية» حق حِصن (أندرويد يسمح بواحد بس).</string>
 

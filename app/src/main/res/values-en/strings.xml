@@ -49,6 +49,16 @@
     <string name="help_autostart">Auto-start</string>
     <string name="help_battery_btn">Battery</string>
     <string name="help_open_access">Open accessibility</string>
+    <string name="allow_title">Allow %1$s?</string>
+    <string name="allow_msg">If this site was blocked by mistake (like a university or official site), you can allow it. SafeSearch and the rest of the protection stay on. Needs the lock PIN if a lock is set.</string>
+    <string name="allow_yes">Allow site</string>
+    <string name="allow_done">%1$s is now allowed</string>
+    <string name="allow_already">This site is already allowed</string>
+    <string name="lock_reason_allow">Allowing a blocked site needs the trusted person\'s PIN.</string>
+    <string name="allow_list_title">Allowed sites</string>
+    <string name="allow_list_empty">You have not allowed any site. Tap a site in the log to allow it.</string>
+    <string name="allow_remove_msg">Block this site again?</string>
+    <string name="allow_remove">Block again</string>
     <string name="vpn_denied">You need to approve the “Protection filter” request for blocking to work. Android calls it a VPN, but it is a filter inside your phone and does not go through any server.</string>
     <string name="other_vpn">Another VPN is running. Turn it off first, then start Hisn\'s “Protection filter” (Android allows only one).</string>
     <string name="guard_title">Screen scanning (images and video)</string>

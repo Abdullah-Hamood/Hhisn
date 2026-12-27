@@ -17,9 +17,30 @@ android {
         versionName = "0.8.2"
     }
 
+    // توقيع الإصدارات بمفتاح ثابت: يُقرأ من متغيرات بيئة يعبيها جت هب من Secrets. المفتاح ما ينحفظ في المستودع أبد.
+    val ksPath: String? = System.getenv("HISN_KEYSTORE_PATH")
+    signingConfigs {
+        create("release") {
+            if (ksPath != null) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("HISN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("HISN_KEY_ALIAS")
+                keyPassword = System.getenv("HISN_KEY_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            isDebuggable = false
+            // بدون مفتاح يطلع APK غير موقّع (ما يتثبت)، والنشر يوقف
+            if (ksPath != null) signingConfig = signingConfigs.getByName("release")
+            // الجوالات arm بس: نشيل x86 و x86_64 من نسخة الإصدار (أصغر). نسخة debug تبقى فيها كلها للمحاكيات.
+            ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         }
     }
     compileOptions {

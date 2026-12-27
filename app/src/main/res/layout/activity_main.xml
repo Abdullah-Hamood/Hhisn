@@ -374,6 +374,7 @@
             <Button android:id="@+id/btnShare" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Hisn.Button.Ghost" android:layout_marginTop="8dp" android:text="@string/log_share" android:drawableStart="@drawable/ic_share" android:drawableTint="@color/hisn_gold_light" android:drawablePadding="8dp" />
             <Button android:id="@+id/btnClearLog" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Hisn.Button.Ghost" android:layout_marginTop="8dp" android:text="@string/log_clear" android:layout_marginStart="8dp" android:drawableStart="@drawable/ic_delete" android:drawableTint="@color/hisn_gold_light" android:drawablePadding="8dp" />
         </LinearLayout>
+            <Button android:id="@+id/btnAllowed" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Hisn.Button.Ghost" android:layout_gravity="center_horizontal" android:layout_marginTop="8dp" android:text="@string/allow_list_title" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Hisn.Help" android:text="@string/log_help" android:layout_marginTop="12dp" />
         <ImageView android:layout_width="56dp" android:layout_height="46dp" android:layout_gravity="center_horizontal"
             android:layout_marginTop="22dp" android:src="@drawable/ic_castle" android:importantForAccessibility="no" />

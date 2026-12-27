@@ -284,6 +284,41 @@ class MainActivity : Activity() {
         findViewById<android.widget.ProgressBar>(R.id.onbProgress)!!.progress = n
     }
 
+    /** «السماح لموقع»: يخفف الحماية، فيحتاج رمز القفل (لو القفل مضبوط). */
+    private fun askAllowSite(domain: String) {
+        val d = om.hisn.core.Domains.normalize(domain) ?: return
+        if (d in prefs.siteAllow || d in om.hisn.core.BuiltinAllow.DOMAINS) {
+            Toast.makeText(this, R.string.allow_already, Toast.LENGTH_SHORT).show(); return
+        }
+        android.app.AlertDialog.Builder(this).setTitle(getString(R.string.allow_title, d))
+            .setMessage(R.string.allow_msg)
+            .setPositiveButton(R.string.allow_yes) { _, _ ->
+                guarded(Act.WEAKEN, R.string.lock_reason_allow) {
+                    prefs.siteAllow = prefs.siteAllow + d
+                    HisnVpnService.reload(this)
+                    Toast.makeText(this, getString(R.string.allow_done, d), Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    /** المواقع المسموحة: الشيل يقوّي الحماية فما يحتاج رمز. */
+    private fun showAllowed() {
+        val list = prefs.siteAllow.sorted()
+        val b = android.app.AlertDialog.Builder(this).setTitle(R.string.allow_list_title)
+        if (list.isEmpty()) b.setMessage(R.string.allow_list_empty)
+        else b.setItems(list.toTypedArray()) { _, i ->
+            val d = list[i]
+            android.app.AlertDialog.Builder(this).setTitle(d).setMessage(R.string.allow_remove_msg)
+                .setPositiveButton(R.string.allow_remove) { _, _ ->
+                    prefs.siteAllow = prefs.siteAllow - d
+                    HisnVpnService.reload(this)
+                }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+        b.setPositiveButton(android.R.string.ok, null).show()
+    }
+
     /** قائمة السجل: آخر 100 نطاق محجوب (من السجل الحقيقي على الجهاز). */
     private fun refreshLogList() {
         val all = BlockLogStore.entries(this)
@@ -325,6 +360,8 @@ class MainActivity : Activity() {
                 text = df.format(Date(e.lastSeen)) + "\n" + tf.format(Date(e.lastSeen))
                 textSize = 12f; setTextColor(getColor(R.color.hisn_muted)); gravity = android.view.Gravity.END
             })
+            row.isClickable = true; row.isFocusable = true
+            row.setOnClickListener { askAllowSite(e.domain) }
             logList.addView(row)
         }
         txtLogMore.visibility = if (all.isEmpty() || all.size > shown.size) View.VISIBLE else View.GONE
@@ -642,6 +679,7 @@ class MainActivity : Activity() {
     // ---------------- سجل المواقع المحجوبة ----------------
 
     private fun setupLog() {
+        findViewById<View>(R.id.btnAllowed)!!.setOnClickListener { showAllowed() }
         txtLog = findViewById<TextView>(R.id.txtLog)!!
         findViewById<Button>(R.id.btnExport)!!.setOnClickListener {
             BlockLogStore.flush(this)
