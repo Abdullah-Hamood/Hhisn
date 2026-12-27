@@ -354,7 +354,9 @@ class MainActivity : Activity() {
     }
 
     private fun askVpnAndStart() {
-        val intent = try { VpnService.prepare(this) } catch (ex: Exception) { startFailed(ex.toString()); return }
+        StartTrace.clear(this)
+        val intent = try { VpnService.prepare(this) } catch (ex: Exception) { StartTrace.error(this, "ui prepare", ex); startFailed(ex.toString()); return }
+        StartTrace.add(this, "ui: prepare -> " + if (intent == null) "already allowed" else "asking")
         if (intent == null) onActivityResult(REQ_VPN, RESULT_OK, null)
         else try { startActivityForResult(intent, REQ_VPN) } catch (_: Exception) {
             Toast.makeText(this, R.string.other_vpn, Toast.LENGTH_LONG).show(); setSwitch(false)
@@ -365,6 +367,7 @@ class MainActivity : Activity() {
     private var startWatchAt = 0L
     private fun watchStart() {
         startWatchAt = System.currentTimeMillis()
+        StartTrace.add(this, "ui: start requested")
         Toast.makeText(this, R.string.status_starting, Toast.LENGTH_SHORT).show()
     }
     private fun checkStartWatch() {
@@ -373,17 +376,38 @@ class MainActivity : Activity() {
         if (st == HisnVpnService.Companion.State.ON) { startWatchAt = 0L; return }
         val err = HisnVpnService.lastError
         val waited = System.currentTimeMillis() - startWatchAt
-        if (st == HisnVpnService.Companion.State.OFF && (err != null || waited > 8_000)) {
+        if (st == HisnVpnService.Companion.State.OFF && (err != null || waited > 10_000)) {
             startWatchAt = 0L
-            startFailed(err)
-        } else if (waited > 45_000) startWatchAt = 0L
+            startFailed(err ?: "timeout: still off after ${waited / 1000}s")
+        } else if (st == HisnVpnService.Companion.State.STARTING && waited > 60_000) {
+            startWatchAt = 0L
+            startFailed("timeout: still starting after ${waited / 1000}s")
+        }
     }
     private fun startFailed(detail: String?) {
         setSwitch(false)
-        val msg = if (detail == "vpn_not_prepared") getString(R.string.other_vpn)
-                  else getString(R.string.start_failed) + if (detail.isNullOrBlank()) "" else "\n\n" + detail
         if (isFinishing) return
-        android.app.AlertDialog.Builder(this).setTitle(R.string.start_failed_title).setMessage(msg)
+        if (detail == "vpn_not_prepared") {
+            android.app.AlertDialog.Builder(this).setTitle(R.string.start_failed_title).setMessage(R.string.other_vpn)
+                .setPositiveButton(android.R.string.ok, null).show()
+            return
+        }
+        val report = StartTrace.report(this, detail)
+        val tv = TextView(this).apply {
+            text = getString(R.string.start_failed) + "\n\n" + report
+            setTextIsSelectable(true)
+            textSize = 13f
+            setTextColor(getColor(R.color.hisn_text))
+            val p = (20 * resources.displayMetrics.density).toInt()
+            setPadding(p, p / 2, p, 0)
+        }
+        val box = android.widget.ScrollView(this).apply { addView(tv) }
+        android.app.AlertDialog.Builder(this).setTitle(R.string.start_failed_title).setView(box)
+            .setNeutralButton(R.string.copy_details) { _, _ ->
+                val cm = getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("Hisn", report))
+                Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+            }
             .setPositiveButton(android.R.string.ok, null).show()
     }
 

@@ -13,8 +13,8 @@ android {
         applicationId = "om.hisn"
         minSdk = 26          // أندرويد 8 فما فوق
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.8.1"
+        versionCode = 10
+        versionName = "0.8.2"
     }
 
     buildTypes {

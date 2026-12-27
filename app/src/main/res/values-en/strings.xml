@@ -32,7 +32,9 @@
     <string name="notif_channel">Protection status</string>
     <string name="notif_text">Hisn is protecting you</string>
     <string name="start_failed_title">Protection did not start</string>
-    <string name="start_failed">Hisn could not start the “Protection filter” on this phone. Try again, and if it keeps happening, take a screenshot of this message and send it with your phone model and Android version.</string>
+    <string name="start_failed">Hisn could not start the “Protection filter” on this phone. Tap “Copy details” and send them to us so we can find the cause.</string>
+    <string name="copy_details">Copy details</string>
+    <string name="copied">Copied</string>
     <string name="vpn_denied">You need to approve the “Protection filter” request for blocking to work. Android calls it a VPN, but it is a filter inside your phone and does not go through any server.</string>
     <string name="other_vpn">Another VPN is running. Turn it off first, then start Hisn\'s “Protection filter” (Android allows only one).</string>
     <string name="guard_title">Screen scanning (images and video)</string>

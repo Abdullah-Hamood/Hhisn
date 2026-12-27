@@ -31,7 +31,9 @@
     <string name="notif_channel">حالة الحماية</string>
     <string name="notif_text">حِصن يحميك</string>
     <string name="start_failed_title">ما اشتغلت الحماية</string>
-    <string name="start_failed">ما قدرت أشغّل «فلتر الحماية» على هالجوال. جرّب مرة ثانية، ولو تكرر صوّر هالرسالة وأرسلها لنا مع نوع جوالك ونسخة أندرويد.</string>
+    <string name="start_failed">ما قدرت أشغّل «فلتر الحماية» على هالجوال. اضغط «نسخ التفاصيل» وأرسلها لنا عشان نعرف السبب.</string>
+    <string name="copy_details">نسخ التفاصيل</string>
+    <string name="copied">انسخت</string>
     <string name="vpn_denied">لازم توافق على طلب «فلتر الحماية» عشان يشتغل الحجب. أندرويد يسميه VPN، بس هو فلتر داخل جهازك وما يمر على أي سيرفر.</string>
     <string name="other_vpn">في VPN ثاني شغّال. أطفه أول، وبعدين شغّل «فلتر الحماية» حق حِصن (أندرويد يسمح بواحد بس).</string>
 

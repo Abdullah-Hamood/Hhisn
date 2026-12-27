@@ -10,5 +10,11 @@ class HisnApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Lang.ensureDefault(this)
+        // لو التطبيق طاح، نسجّل السبب في سجل التشغيل عشان يطلع في «نسخ التفاصيل» المرة الجاية
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, ex ->
+            try { StartTrace.error(this, "CRASH in ${t.name}", ex) } catch (_: Throwable) {}
+            prev?.uncaughtException(t, ex)
+        }
     }
 }

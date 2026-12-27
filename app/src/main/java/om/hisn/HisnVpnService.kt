@@ -107,6 +107,7 @@ class HisnVpnService : VpnService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        StartTrace.add(this, "svc onStartCommand action=${intent?.action} state=$state session=${session != null}")
         when (intent?.action) {
             ACTION_STOP -> {
                 // المرحلة 5: القفل مقفول = ما نوقف (الإيقاف الصحيح يمر من شاشة الرمز أول)
@@ -128,7 +129,8 @@ class HisnVpnService : VpnService() {
     } catch (ex: Exception) {
         // مثلاً: التطبيق ما عنده إذن VPN بعد، أو الجوال رفض نوع الخدمة
         Log.e(TAG, "startForeground", ex)
-        lastError = "startForeground: " + (ex.message ?: ex.javaClass.simpleName)
+        StartTrace.error(this, "startForeground", ex)
+        lastError = "startForeground: " + ex.javaClass.simpleName + ": " + (ex.message ?: "")
         false
     }
 
@@ -155,14 +157,20 @@ class HisnVpnService : VpnService() {
     }
 
     private fun startProtection() {
-        if (prepare(this) != null) { // ما عندنا إذن VPN (أو في VPN ثاني صار هو المعتمد)
+        val prep = try { prepare(this) } catch (ex: Exception) {
+            StartTrace.error(this, "prepare", ex); lastError = "prepare: " + ex; state = State.OFF; stopSelf(); return
+        }
+        if (prep != null) { // ما عندنا إذن VPN (أو في VPN ثاني صار هو المعتمد)
+            StartTrace.add(this, "prepare != null (not consented / other VPN)")
             lastError = "vpn_not_prepared"
             state = State.OFF
             stopSelf()
             return
         }
+        StartTrace.add(this, "prepare ok")
         if (!startForegroundCompat()) { stopSelf(); return }
-        if (session != null) return
+        StartTrace.add(this, "foreground ok (sdk ${Build.VERSION.SDK_INT})")
+        if (session != null) { StartTrace.add(this, "session already running"); return }
         prefs.enabled = true
         state = State.STARTING
         sessionBlocked.set(0)
@@ -196,7 +204,9 @@ class HisnVpnService : VpnService() {
     private fun runVpn() {
         val me = session ?: return
         try {
+            StartTrace.add(this, "loading blocklist")
             val list = BlocklistStore.load(this)
+            StartTrace.add(this, "blocklist ok: ${list.size}")
             val e = DnsEngine(buildPolicy(list, loadAds()), SocketUpstream(this) { prefs.familyDns })
             e.onBlocked = { name, reason ->
                 if (reason == Decision.Reason.ADS) onAdBlocked(name)
@@ -207,6 +217,7 @@ class HisnVpnService : VpnService() {
                 }
             }
             engine = e
+            StartTrace.add(this, "engine ok, building tunnel")
 
             val b = Builder()
                 .setSession(getString(R.string.app_name))
@@ -230,10 +241,12 @@ class HisnVpnService : VpnService() {
             b.setConfigureIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
                 PendingIntent.FLAG_IMMUTABLE))
 
-            val tunFd = b.establish() ?: throw IllegalStateException("VPN not prepared")
+            val tunFd = b.establish() ?: throw IllegalStateException("establish() returned null (VPN not prepared or revoked)")
+            StartTrace.add(this, "tunnel established")
             me.fd = tunFd
             if (me.closed) { tunFd.close(); return }
             state = State.ON
+            StartTrace.add(this, "ON")
             if (Build.VERSION.SDK_INT >= 29) alwaysOn = isAlwaysOn
             maybeAutoUpdate()
 
@@ -260,9 +273,14 @@ class HisnVpnService : VpnService() {
                 }
             }
         } catch (ex: IOException) {
-            // النفق انقفل (إيقاف طبيعي)
+            // النفق انقفل (إيقاف طبيعي). لو صار قبل ما يشتغل النفق، فهو فشل تشغيل ولازم ينقال.
+            if (me.fd == null && !me.closed) {
+                StartTrace.error(this, "runVpn(before tunnel)", ex)
+                lastError = ex.javaClass.simpleName + ": " + (ex.message ?: "")
+            } else StartTrace.add(this, "tunnel closed: ${ex.javaClass.simpleName}")
         } catch (ex: Throwable) {
             Log.e(TAG, "vpn failed", ex)
+            StartTrace.error(this, "runVpn", ex)
             lastError = ex.javaClass.simpleName + ": " + (ex.message ?: "")
         } finally {
             // ننظف بس لو هذي الجلسة هي الحالية (ما نطفي جلسة جديدة بدأت بعدنا)
