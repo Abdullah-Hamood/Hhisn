@@ -36,8 +36,10 @@ QUERIES = {
 
 
 def fetch_one(endpoint, q):
-    url = endpoint + "?" + urllib.parse.urlencode({"query": PREFIXES + q, "format": "json"})
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
+    body = urllib.parse.urlencode({"query": PREFIXES + q, "format": "json"}).encode()
+    req = urllib.request.Request(endpoint, data=body, headers={
+        "User-Agent": UA, "Accept": "application/sparql-results+json",
+        "Content-Type": "application/x-www-form-urlencoded"})
     with urllib.request.urlopen(req, timeout=180) as r:
         return json.load(r)
 
@@ -100,6 +102,28 @@ def clean(name):
     return plain
 
 
+# أسماء أولى شائعة: لو كل كلمات الاسم منها (مثل Mary Jane أو Lisa Marie) يصير «weak» (تحذير بس)
+COMMON_FIRST = set("""
+aaron adam adrian alex alexander alexandra alexis alice alicia alison amanda amber amy ana andrea andrew angel angela
+angelina anita ann anna anne annie anthony april ashley audrey austin ava barbara becky ben benjamin beth betty bianca
+bill billy bob bobby bonnie brad brandon brenda brian britney brittany brooke bruce bryan caitlin cameron carl carla
+carmen carol caroline carrie casey cassandra catherine charles charlie chelsea cheryl chloe chris christian christina
+christine christopher cindy claire clara claudia cody colin connie courtney craig crystal cynthia daisy dakota dan
+dana daniel daniela danielle danny david dawn dean debbie deborah denise dennis diana diane dominic donald donna doug
+dylan eddie edward elena elizabeth ella ellen emily emma eric erica erin eva evan eve faith frank gabriel gabriela gary
+george gina grace greg hannah harry heather heidi helen holly hope ian isabel isabella jack jackie jacob jade jake james
+jamie jane janet jasmine jason jay jean jeff jenna jennifer jenny jeremy jesse jessica jill jim jimmy joan joe joel john
+johnny jordan jose joseph josh joy joyce juan julia julie justin karen kate katherine kathy katie kay kayla keith kelly
+ken kevin kim kimberly kristen kyle laura lauren leah lee lena leo leslie lily linda lisa liz lola lori louis lucy luis
+luke lynn madison maggie mandy marc marcus maria marie marina mark martin mary matt matthew max megan melanie melissa
+mia michael michelle mike molly monica morgan nancy natalie nathan nick nicole nina noah olivia pam pamela patricia
+patrick paul paula peter philip rachel ray rebecca richard rick rita rob robert robin rose ruby ryan sally sam samantha
+sandra sara sarah scott sean sharon sophia sophie stacy stella stephanie steve steven sue summer susan tammy tara taylor
+teresa terry thomas tiffany tim tina todd tom tony tracy tyler valerie vanessa victoria vincent violet wendy william
+zoe
+""".split())
+
+
 def compact(s):
     return re.sub(r"[^a-z0-9\u0600-\u06FF]", "", s.lower())
 
@@ -118,9 +142,16 @@ def build(datasets, curated, exclude):
     for p, l in rows(datasets["labels"], "p", "l"):
         n = clean(l)
         if n: person(p)["names"].append(n)
+    # الأسماء البديلة: نقبلها بس لو تشارك كلمة مع الاسم الأساسي (تهجئة ثانية مثل Monika Moore)،
+    # عشان ما ندخل أسماء حقيقية قانونية أو أسماء عادية جدًا (مثل John Smith)
     for p, l in rows(datasets["aliases"], "p", "l"):
         n = clean(l)
-        if n and p in people: person(p)["names"].append(n)
+        if not n or p not in people:
+            continue
+        base = {w.lower().strip(".'") for x in people[p]["names"] for w in re.split(r"[ \-]", x) if len(w) >= 3}
+        words = {w.lower().strip(".'") for w in re.split(r"[ \-]", n) if len(w) >= 3}
+        if ARABIC.search(n) or base & words:
+            people[p]["names"].append(n)
     for p, h in rows(datasets["handles"], "p", "h"):
         h2 = handle(h)
         if h2 and p in people: person(p)["handles"].append(h2)
@@ -143,9 +174,42 @@ def build(datasets, curated, exclude):
         for h in d["handles"]:
             if h.replace("_", "").replace(".", "") not in seen:
                 forms.append(h); seen.add(h.replace("_", "").replace(".", ""))
-        level = "weak" if p in mainstream else "search"
-        lines.append(f"{level}\t" + " ; ".join(forms[:8]))
-    return lines
+        lines.append((p, forms[:8]))
+    return lines, mainstream
+
+
+def finish(entries, mainstream, collide):
+    """collide: أسماء (مضغوطة) لأشخاص في Wikidata مو ممثلين إباحيين. نشيلها عشان ما نحجب البحث عنهم."""
+    out = []
+    dropped = 0
+    for p, forms in entries:
+        keep = [f for f in forms if compact(f) not in collide]
+        dropped += len(forms) - len(keep)
+        names = [f for f in keep if " " in f]
+        if not names:
+            continue
+        first_only = all(all(w.lower() in COMMON_FIRST for w in n.split()) for n in names if not ARABIC.search(n))
+        level = "weak" if (p in mainstream or first_only) else "search"
+        out.append(f"{level}\t" + " ; ".join(keep))
+    print(f"collisions dropped: {dropped}", flush=True)
+    return out
+
+
+def collisions(entries, chunk=4000):
+    """يسأل Wikidata: أي من هالأسماء اسم لشخص ثاني (مو ممثل إباحي)؟"""
+    def lit(n):
+        lang = "ar" if ARABIC.search(n) else "en"
+        return '"' + n.replace("\\", "\\\\").replace('"', '\\"') + '"@' + lang
+    names = sorted({f for _, forms in entries for f in forms if " " in f})
+    hit = set()
+    for i in range(0, len(names), chunk):
+        part = names[i:i + chunk]
+        q = ("SELECT DISTINCT ?l WHERE { VALUES ?l { " + " ".join(lit(n) for n in part) + " } "
+             "?h rdfs:label ?l . ?h wdt:P31 wd:Q5 . "
+             f"FILTER NOT EXISTS {{ ?h wdt:P106 ?o . ?o wdt:P279* {PORN_ACTOR} . }} }}")
+        for (l,) in rows(fetch(q), "l"):
+            hit.add(compact(l))
+    return hit
 
 
 def curated_names(lists_path):
@@ -172,7 +236,13 @@ def main():
     curated = curated_names(os.path.join(root, "app/src/main/assets/text/lists.txt"))
     exclude = {compact(l) for l in open(os.path.join(here, "exclude.txt"), encoding="utf-8")
                if l.strip() and not l.startswith("#")}
-    lines = build(datasets, curated, exclude)
+    entries, mainstream = build(datasets, curated, exclude)
+    if "--from-json" in sys.argv:
+        cf = os.path.join(sys.argv[sys.argv.index("--from-json") + 1], "collide.json")
+        collide = {compact(l) for (l,) in rows(json.load(open(cf)), "l")} if os.path.exists(cf) else set()
+    else:
+        collide = collisions(entries)
+    lines = finish(entries, mainstream, collide)
     if len(lines) < int(os.environ.get("HISN_NAMES_MIN", "1000")):
         raise SystemExit(f"too few names: {len(lines)}")
     with open(out, "w", encoding="utf-8") as f:
