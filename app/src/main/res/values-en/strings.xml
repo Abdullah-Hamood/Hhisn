@@ -31,6 +31,8 @@
     <string name="limits">• Blocking is not 100%: new sites appear every day, and the model sometimes makes mistakes (misses an image or covers a normal one).\n• Screen scanning uses more battery, and Android asks for your approval every time you start it and after every phone restart.\n• Some apps block screen capture (like some Snapchat screens and banking apps), so we can\'t scan them.\n• When you scroll fast, an image may show for a moment before it is covered.\n• Apps that use their own encrypted DNS may bypass site blocking.\n• If you turn on another VPN, the protection filter turns off (Android allows only one).</string>
     <string name="notif_channel">Protection status</string>
     <string name="notif_text">Hisn is protecting you</string>
+    <string name="start_failed_title">Protection did not start</string>
+    <string name="start_failed">Hisn could not start the “Protection filter” on this phone. Try again, and if it keeps happening, take a screenshot of this message and send it with your phone model and Android version.</string>
     <string name="vpn_denied">You need to approve the “Protection filter” request for blocking to work. Android calls it a VPN, but it is a filter inside your phone and does not go through any server.</string>
     <string name="other_vpn">Another VPN is running. Turn it off first, then start Hisn\'s “Protection filter” (Android allows only one).</string>
     <string name="guard_title">Screen scanning (images and video)</string>

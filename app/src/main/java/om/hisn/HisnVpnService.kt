@@ -69,7 +69,11 @@ class HisnVpnService : VpnService() {
         @Volatile var totalAds = 0L
             private set
 
+        /** سبب آخر فشل في التشغيل (عشان الواجهة تقوله للمستخدم بدل ما يصير ولا شي). */
+        @Volatile var lastError: String? = null
+
         fun start(ctx: Context) {
+            lastError = null
             val i = Intent(ctx, HisnVpnService::class.java).setAction(ACTION_START)
             ctx.startForegroundService(i)
         }
@@ -122,8 +126,10 @@ class HisnVpnService : VpnService() {
     private fun startForegroundCompat(): Boolean = try {
         startForegroundInner(); true
     } catch (ex: Exception) {
-        // مثلاً: التطبيق ما عنده إذن VPN بعد
-        Log.e(TAG, "startForeground", ex); false
+        // مثلاً: التطبيق ما عنده إذن VPN بعد، أو الجوال رفض نوع الخدمة
+        Log.e(TAG, "startForeground", ex)
+        lastError = "startForeground: " + (ex.message ?: ex.javaClass.simpleName)
+        false
     }
 
     private fun startForegroundInner() {
@@ -142,7 +148,7 @@ class HisnVpnService : VpnService() {
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
+            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
             startForeground(NOTIF_ID, n)
         }
@@ -150,6 +156,7 @@ class HisnVpnService : VpnService() {
 
     private fun startProtection() {
         if (prepare(this) != null) { // ما عندنا إذن VPN (أو في VPN ثاني صار هو المعتمد)
+            lastError = "vpn_not_prepared"
             state = State.OFF
             stopSelf()
             return
@@ -254,8 +261,9 @@ class HisnVpnService : VpnService() {
             }
         } catch (ex: IOException) {
             // النفق انقفل (إيقاف طبيعي)
-        } catch (ex: Exception) {
+        } catch (ex: Throwable) {
             Log.e(TAG, "vpn failed", ex)
+            lastError = ex.javaClass.simpleName + ": " + (ex.message ?: "")
         } finally {
             // ننظف بس لو هذي الجلسة هي الحالية (ما نطفي جلسة جديدة بدأت بعدنا)
             if (session === me) { shutdown(); stopSelf() }

@@ -89,7 +89,7 @@ class MainActivity : Activity() {
     private var logSig = ""
 
     private val tick = object : Runnable {
-        override fun run() { refresh(); handler.postDelayed(this, 1000) }
+        override fun run() { refresh(); checkStartWatch(); handler.postDelayed(this, 1000) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -346,11 +346,37 @@ class MainActivity : Activity() {
     }
 
     private fun askVpnAndStart() {
-        val intent = VpnService.prepare(this)
+        val intent = try { VpnService.prepare(this) } catch (ex: Exception) { startFailed(ex.toString()); return }
         if (intent == null) onActivityResult(REQ_VPN, RESULT_OK, null)
         else try { startActivityForResult(intent, REQ_VPN) } catch (_: Exception) {
             Toast.makeText(this, R.string.other_vpn, Toast.LENGTH_LONG).show(); setSwitch(false)
         }
+    }
+
+    /** نراقب التشغيل: لو الحماية ما اشتغلت خلال ثواني، نقول للمستخدم السبب بدل ما يصير ولا شي. */
+    private var startWatchAt = 0L
+    private fun watchStart() {
+        startWatchAt = System.currentTimeMillis()
+        Toast.makeText(this, R.string.status_starting, Toast.LENGTH_SHORT).show()
+    }
+    private fun checkStartWatch() {
+        if (startWatchAt == 0L) return
+        val st = HisnVpnService.state
+        if (st == HisnVpnService.Companion.State.ON) { startWatchAt = 0L; return }
+        val err = HisnVpnService.lastError
+        val waited = System.currentTimeMillis() - startWatchAt
+        if (st == HisnVpnService.Companion.State.OFF && (err != null || waited > 8_000)) {
+            startWatchAt = 0L
+            startFailed(err)
+        } else if (waited > 45_000) startWatchAt = 0L
+    }
+    private fun startFailed(detail: String?) {
+        setSwitch(false)
+        val msg = if (detail == "vpn_not_prepared") getString(R.string.other_vpn)
+                  else getString(R.string.start_failed) + if (detail.isNullOrBlank()) "" else "\n\n" + detail
+        if (isFinishing) return
+        android.app.AlertDialog.Builder(this).setTitle(R.string.start_failed_title).setMessage(msg)
+            .setPositiveButton(android.R.string.ok, null).show()
     }
 
     @Deprecated("Activity API")
@@ -368,7 +394,7 @@ class MainActivity : Activity() {
         if (requestCode != REQ_VPN) return
         if (resultCode == RESULT_OK) {
             prefs.enabled = true
-            HisnVpnService.start(this)
+            try { HisnVpnService.start(this); watchStart() } catch (ex: Exception) { startFailed(ex.toString()) }
         } else {
             Toast.makeText(this, R.string.vpn_denied, Toast.LENGTH_LONG).show()
             setSwitch(false)
