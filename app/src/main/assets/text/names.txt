@@ -1,0 +1,2 @@
+#!names placeholder count=0
+# تنبنى تلقائيًا من Wikidata بـ tools/names/build_names.py

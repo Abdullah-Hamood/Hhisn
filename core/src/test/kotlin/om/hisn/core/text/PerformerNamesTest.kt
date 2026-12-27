@@ -47,4 +47,46 @@ class PerformerNamesTest {
         assertEquals(SearchAction.WARN, search("Sunny Leone"))
         assertEquals(SearchAction.WARN, search("Stormy Daniels"))
     }
+
+    // ---------------- القائمة الكبيرة من Wikidata (names.txt) ----------------
+
+    private val namesFile = listOf("../app/src/main/assets/text/names.txt", "app/src/main/assets/text/names.txt")
+        .map { java.io.File(it) }.first { it.exists() }
+    private val listsFile = listOf("../app/src/main/assets/text/lists.txt", "app/src/main/assets/text/lists.txt")
+        .map { java.io.File(it) }.first { it.exists() }
+    private val combined by lazy {
+        ExplicitScorer(TextLists.parse(listsFile.readText() + "\n[names]\n" + namesFile.readText()))
+    }
+
+    @Test fun generatedFormatIsMerged() {
+        val extra = "#!names test\nsearch\tZorbina Quellstrom ; زوربينا كويلستروم ; zorbinaq_official\nweak\tPlainer Shared Name\n"
+        val sc = ExplicitScorer(TextLists.parse(listsFile.readText() + "\n[names]\n" + extra))
+        assertEquals(SearchAction.CLEAR, sc.searchAction("Zorbina Quellstrom"))
+        assertEquals(SearchAction.CLEAR, sc.searchAction("زوربينا كويلستروم"))
+        assertEquals(SearchAction.WARN, sc.searchAction("Plainer Shared Name"))
+        assertEquals(SearchAction.NONE, sc.searchAction("Zorbina"))
+        assertFalse(sc.score("Zorbina Quellstrom joined the club", Sensitivity.BALANCED).explicit)
+        assertTrue(sc.score("Zorbina Quellstrom porn", Sensitivity.BALANCED).explicit)
+        // القائمة المكتوبة يدويًا تظل شغالة مع الكبيرة
+        assertEquals(SearchAction.CLEAR, sc.searchAction("Johnny Sins"))
+    }
+
+    @Test fun generatedListIsSafe() {
+        val lines = namesFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
+        for (l in lines) {
+            val f = l.split('\t')
+            assertEquals(2, f.size, l)
+            assertTrue(f[0] == "search" || f[0] == "weak", l)  // القائمة التلقائية ما فيها «strong»
+            for (form in f[1].split(';').map { it.trim() }) {
+                val words = TextNorm.tokens(form)
+                val isHandle = words.size == 1 && Regex("[a-z0-9_.]{8,30}").matches(form)
+                assertTrue(words.size >= 2 || isHandle, "single word: $form")
+            }
+        }
+        // الأسماء الأولى العادية ما تتأثر حتى مع القائمة الكبيرة
+        for (q in listOf("Johnny", "Mia", "Riley", "Lana", "Angela", "Jessica", "Sarah", "محمد", "احمد", "فاطمه",
+                "Johnny Depp", "Lana Del Rey", "weather today", "مطاعم في صحم"))
+            assertEquals(SearchAction.NONE, combined.searchAction(q), q)
+        assertEquals(SearchAction.CLEAR, combined.searchAction("Johnny Sins"))
+    }
 }

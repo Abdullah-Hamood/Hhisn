@@ -75,37 +75,79 @@ object TextModel {
 }
 
 /**
- * قوائم النصوص (كلمات، أسماء ممثلات، مواقع، هاشتاقات). المضمّنة في assets/text/lists.txt،
- * أو نسخة أحدث محفوظة على الجهاز لو انحدثت.
+ * قوائم النصوص (كلمات، أسماء، مواقع، هاشتاقات). المضمّنة في assets/text/lists.txt،
+ * وقائمة الأسماء الكبيرة في assets/text/names.txt (تنبنى من Wikidata كل أسبوع)،
+ * أو نسخ أحدث محفوظة على الجهاز لو انحدثت.
  */
 object TextListStore {
-    /**
-     * رابط تحديث القوائم. فاضي = نستخدم المضمّنة بس (تتحدث مع كل نسخة جديدة من التطبيق).
-     * لما ترفع حِصن على GitHub حط هنا رابط raw للملف app/src/main/assets/text/lists.txt في مستودعك.
-     */
-    const val UPDATE_URL = ""
+    /** روابط التحديث من مستودع حِصن نفسه (فرع main). */
+    const val UPDATE_URL = "https://raw.githubusercontent.com/Abdullah-Hamood/Hhisn/main/app/src/main/assets/text/lists.txt"
+    const val NAMES_URL = "https://raw.githubusercontent.com/Abdullah-Hamood/Hhisn/main/app/src/main/assets/text/names.txt"
+    private const val MAX_BYTES = 8L * 1024 * 1024
+
+    /** يزيد كل ما انحدثت القوائم، عشان فاحص النصوص يعيد تحميلها. */
+    @Volatile var generation = 0; private set
+    @Volatile var namesCount = 0; private set
 
     private fun updated(ctx: Context) = File(ctx.filesDir, "text-lists.txt")
+    private fun updatedNames(ctx: Context) = File(ctx.filesDir, "text-names.txt")
 
-    fun load(ctx: Context): TextLists {
+    private fun listsText(ctx: Context): String {
         val f = updated(ctx)
-        if (f.exists()) try { return TextLists.parse(f.readText()) } catch (_: Exception) {}
-        return TextLists.parse(ctx.assets.open("text/lists.txt").bufferedReader().readText())
+        if (f.exists()) try { val t = f.readText(); TextLists.parse(t); return t } catch (_: Exception) {}
+        return ctx.assets.open("text/lists.txt").bufferedReader().readText()
     }
 
-    /** يرجع عدد المدخلات، أو -1 لو ما فيه رابط. */
-    fun update(ctx: Context): Int {
-        if (UPDATE_URL.isEmpty()) return -1
-        val c = URL(UPDATE_URL).openConnection() as HttpURLConnection
+    private fun namesText(ctx: Context): String {
+        val f = updatedNames(ctx)
+        if (f.exists()) try { return f.readText() } catch (_: Exception) {}
+        return try { ctx.assets.open("text/names.txt").bufferedReader().readText() } catch (_: Exception) { "" }
+    }
+
+    fun load(ctx: Context): TextLists {
+        val names = namesText(ctx)
+        namesCount = names.lineSequence().count { it.startsWith("search\t") || it.startsWith("weak\t") || it.startsWith("strong\t") }
+        return TextLists.parse(listsText(ctx) + "\n[names]\n" + names)
+    }
+
+    private fun download(url: String): String {
+        val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 15000; c.readTimeout = 30000
+        c.setRequestProperty("User-Agent", "Hisn-Android")
         try {
             if (c.responseCode != 200) throw IllegalStateException("HTTP ${c.responseCode}")
-            val text = c.inputStream.bufferedReader().readText()
+            if (c.contentLengthLong > MAX_BYTES) throw IllegalStateException("too big")
+            return c.inputStream.bufferedReader().readText()
+        } finally { c.disconnect() }
+    }
+
+    private fun save(ctx: Context, name: String, text: String, dst: File) {
+        val tmp = File(ctx.filesDir, "$name.tmp")
+        tmp.writeText(text)
+        if (!tmp.renameTo(dst)) { dst.delete(); tmp.renameTo(dst) }
+    }
+
+    /** يرجع عدد المدخلات. القائمتين مستقلتين: لو فشلت وحدة تظل الثانية. */
+    fun update(ctx: Context): Int {
+        var n = -1
+        var err: Exception? = null
+        try {
+            val text = download(UPDATE_URL)
             val lists = TextLists.parse(text)
             if (lists.size < 50) throw IllegalStateException("list too small")
-            val tmp = File(ctx.filesDir, "text-lists.tmp")
-            tmp.writeText(text); tmp.renameTo(updated(ctx))
-            return lists.size
-        } finally { c.disconnect() }
+            save(ctx, "text-lists", text, updated(ctx)); n = lists.size
+        } catch (e: Exception) { err = e }
+        try {
+            val text = download(NAMES_URL)
+            if (!text.startsWith("#!names")) throw IllegalStateException("bad names file")
+            val count = text.lineSequence().count { it.startsWith("search\t") || it.startsWith("weak\t") }
+            // ما نستبدل قائمة كبيرة بقائمة أصغر بكثير (لو صار خطأ في البناء)
+            if (count < 500 || count < namesCount / 2) throw IllegalStateException("names too few: $count")
+            TextLists.parse("[names]\n$text")
+            save(ctx, "text-names", text, updatedNames(ctx)); namesCount = count
+        } catch (e: Exception) { if (err == null) err = e }
+        generation++
+        if (n < 0 && err != null) throw err
+        return n
     }
 }

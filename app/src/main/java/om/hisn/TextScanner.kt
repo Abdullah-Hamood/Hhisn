@@ -66,9 +66,25 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
     /** نصوص خانات البحث اللي على الشاشة الحين (تتعبى وقت القراءة). */
     private val searchOnScreen = ArrayList<String>()
 
+    private var listsGen = -1
+
+    /** يعيد تحميل القوائم لو انحدثت (تحديث الأسبوع أو زر التحديث). يشتغل على خيط النصوص. */
+    private fun reloadListsIfNeeded() {
+        val gen = TextListStore.generation
+        if (gen == listsGen) return
+        val old = guard ?: return
+        listsGen = gen
+        try {
+            val g = TextGuard(ExplicitScorer(TextListStore.load(svc)))
+            g.judge = old.judge
+            guard = g
+        } catch (e: Throwable) { Log.w(TAG, "reload lists", e) }
+    }
+
     init {
         wh.post {
             try {
+                listsGen = TextListStore.generation
                 val lists = TextListStore.load(svc)
                 listVersion = lists.version
                 val g = TextGuard(ExplicitScorer(lists))
@@ -123,6 +139,7 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
 
     /** يشتغل على خيط النصوص. */
     private fun scan() {
+        reloadListsIfNeeded()
         val g = guard ?: return
         if (!enabled() || shieldUp) return
         val t0 = SystemClock.uptimeMillis()

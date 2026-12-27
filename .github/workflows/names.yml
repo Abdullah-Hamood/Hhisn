@@ -1,0 +1,43 @@
+# مرة بالأسبوع: يبني قائمة أسماء الممثلات والممثلين الإباحيين من Wikidata (CC0) ويحدّث
+# app/src/main/assets/text/names.txt لو تغيّرت. التطبيق ينزّل الملف مع تحديثه الأسبوعي.
+name: names
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: names
+  cancel-in-progress: false
+
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: بناء القائمة من Wikidata
+        run: python3 tools/names/build_names.py app/src/main/assets/text/names.txt
+
+      - name: حفظ القائمة لو تغيّرت
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # نتجاهل سطر التاريخ عشان ما نحفظ نسخة جديدة كل أسبوع بدون تغيير حقيقي
+          if git diff --quiet -I '^#!names' -- app/src/main/assets/text/names.txt; then
+            echo "no change"; git checkout -- app/src/main/assets/text/names.txt; exit 0
+          fi
+          head -1 app/src/main/assets/text/names.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/text/names.txt
+          git commit -m "تحديث قائمة الأسماء من Wikidata"
+          git push
+          # الدفع من هنا ما يشغّل البناء تلقائيًا، فنشغّله بنفسنا
+          gh workflow run build.yml --ref "${GITHUB_REF_NAME}"
