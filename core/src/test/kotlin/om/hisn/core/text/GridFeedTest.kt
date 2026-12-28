@@ -71,4 +71,18 @@ class GridFeedTest {
         val r = g.analyze(groups, W, H)
         assertTrue(r.covers.isEmpty(), r.covers.toString())
     }
+
+    /** منشورات عادية فيها كلمة وصف ضعيفة (قهوة ساخنة، عرض مثير، 🍑 خوخ) + نموذج يخطي: ما تتغطى في «متوسطة». */
+    @Test fun weakDescWordsDoNotLetModelCover() {
+        val judge = SemanticJudge(AlwaysHighEncoder(), positives = listOf("x"), negatives = listOf("y"))
+        val posts = listOf("قهوة ساخنه مع كيكة التمر، تعالوا جربوها في فرعنا الجديد بصحار",
+            "عرض مثيره على الجوالات اليوم بس، خصم ٣٠٪ على كل الأجهزة", "خوخ طازج 🍑 وصل للمحل، الكيلو بريال",
+            "This sexy new car design is amazing, check the full review on our channel today")
+        val groups = posts.mapIndexed { i, t ->
+            val b = Box(0, 200 + i * 500, W, 200 + i * 500 + 480)
+            TextGroup(b, listOf(TextBlock(t, b)), listOf(b))
+        }
+        val g = TextGuard(scorer, judge).apply { minModelChars = 1 }
+        assertTrue(g.analyze(groups, W, H).covers.isEmpty())
+    }
 }

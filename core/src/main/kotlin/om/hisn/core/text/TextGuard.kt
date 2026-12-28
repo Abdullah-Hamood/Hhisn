@@ -77,8 +77,10 @@ class TextGuard(val scorer: ExplicitScorer, var judge: SemanticJudge? = null) {
         val sem = try { j!!.score(text) } catch (_: Exception) { null }
         // النموذج «يأكد» بس: لازم يكون في إشارة من القوائم (كلمة/اسم/موقع) عشان يغطي.
         // لحاله (بدون أي إشارة) ما يغطي إلا في الحساسية «شديدة» وبهامش واضح، لأنه يخطي على كلام عربي عادي.
+        // والإشارة لازم تكون لها وزن (نص درجته نص الحد على الأقل)، مو كلمة وصف ضعيفة مثل «hot» أو «مثير» لحالها.
+        val enoughLex = lex.anySignal && lex.score >= scorer.threshold(sensitivity) * 0.5
         val semExplicit = sem != null && j!!.isExplicit(sem, sensitivity) &&
-            (lex.anySignal || (sensitivity == Sensitivity.STRICT && sem.margin >= 0.15f))
+            (enoughLex || (sensitivity == Sensitivity.STRICT && sem.margin >= 0.15f))
         val v = lex.copy(explicit = lex.explicit || semExplicit, semantic = sem?.margin?.toDouble())
         cache[key] = v
         return v
