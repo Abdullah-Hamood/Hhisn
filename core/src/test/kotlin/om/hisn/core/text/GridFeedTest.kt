@@ -53,4 +53,22 @@ class GridFeedTest {
         assertTrue(real.all { it.box.top >= 2000 }, real.toString())  // بس المربع الإباحي
         assertEquals(1, r.newHits)
     }
+
+    private class AlwaysHighEncoder : TextEncoder {
+        override fun encode(text: String): FloatArray = if (text == "y") floatArrayOf(0f, 1f) else floatArrayOf(1f, 0f)
+    }
+
+    /** صف القصص في انستا: اسم حساب يشبه اسم في القائمة الكبيرة + نموذج يخطي = لازم ما يتغطى. */
+    @Test fun storyRowWithNameLikeAccountNotCovered() {
+        val judge = SemanticJudge(AlwaysHighEncoder(), positives = listOf("x"), negatives = listOf("y"))
+        val stories = listOf("قصتك", "tadarab story, not seen", "قصة Rachel Solari، لم تتم مشاهدتها بعد. اضغط للعرض",
+            "Rachel Solari's story, unseen. Double tap to view", "ful.salad.om")
+        val groups = stories.mapIndexed { i, t ->
+            val b = Box(i * 216, 280, i * 216 + 210, 640)
+            TextGroup(b, listOf(TextBlock(t, b)), listOf(b))
+        }
+        val g = TextGuard(scorer, judge).apply { minModelChars = 1 }
+        val r = g.analyze(groups, W, H)
+        assertTrue(r.covers.isEmpty(), r.covers.toString())
+    }
 }

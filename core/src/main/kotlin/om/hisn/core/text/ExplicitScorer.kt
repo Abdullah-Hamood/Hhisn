@@ -130,7 +130,11 @@ class ExplicitScorer(val lists: TextLists) {
             explicit = anyCounted && score >= threshold(s),
             hits = hits.keys.toList(),
             pendingWeak = pendingWeak,
-            anySignal = true,
+            // اسم ضعيف (ممكن يكون لشخص عادي) بدون سياق ما يعتبر إشارة: ما نخلي النموذج يحكم عليه لحاله
+            anySignal = hits.values.any { h ->
+                val t = h.term
+                t.cat != Cat.NEG && t.cat != Cat.STORY && !(t.cat == Cat.NAME && t.weak && !context)
+            },
             maxWeight = maxW,
         )
     }
