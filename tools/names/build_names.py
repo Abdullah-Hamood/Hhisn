@@ -38,18 +38,28 @@ QUERIES = {
 }
 
 
-def fetch_one(endpoint, q):
+def fetch_one(endpoint, q, hops=3):
     body = urllib.parse.urlencode({"query": PREFIXES + q, "format": "json"}).encode()
     req = urllib.request.Request(endpoint, data=body, headers={
         "User-Agent": UA, "Accept": "application/sparql-results+json",
         "Content-Type": "application/x-www-form-urlencoded"})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        # QLever نقل عنوانه (308): نعيد نفس الطلب على العنوان الجديد، بس لو على https
+        loc = e.headers.get("Location")
+        if e.code in (301, 302, 307, 308) and loc and hops > 0:
+            loc = urllib.parse.urljoin(endpoint, loc)
+            if loc.startswith("https://"):
+                print("redirect", loc, flush=True)
+                return fetch_one(loc, q, hops - 1)
+        raise
 
 
-def fetch(q):
+def fetch(q, endpoints=None):
     last = None
-    for endpoint in ENDPOINTS:
+    for endpoint in endpoints or ENDPOINTS:
         for attempt in range(4):
             try:
                 data = fetch_one(endpoint, q)
@@ -285,7 +295,7 @@ def main():
         famous = famous_section(lines, json.load(open(ff))) if os.path.exists(ff) else []
     else:
         try:
-            famous = famous_section(lines, fetch(FAMOUS_Q))
+            famous = famous_section(lines, fetch(FAMOUS_Q, endpoints=list(reversed(ENDPOINTS))))  # QLever أسرع لهالسؤال الكبير
         except SystemExit as e:  # لو فشل نخلي القائمة القديمة
             print("famous failed, keeping old:", e, flush=True)
             famous = old_famous(out)
