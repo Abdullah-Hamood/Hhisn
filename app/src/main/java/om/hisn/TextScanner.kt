@@ -38,6 +38,11 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
         val adPostsHidden = AtomicLong()
         val scans = AtomicLong()
         @Volatile var modelLoaded = false; private set
+        /** آخر بحث انفحص (للعرض في الإعدادات بس، ما ينحفظ ولا ينرسل). */
+        @Volatile var lastCheckedSearch = ""; private set
+        @Volatile var lastCheckedAction: SearchAction? = null; private set
+        @Volatile var lastCheckedApp = ""; private set
+        @Volatile var lastClearFailed = false; private set
         @Volatile var listVersion = ""; private set
         @Volatile var lastScanMs = 0L; private set
 
@@ -61,10 +66,10 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
     @Volatile private var idleStreak = 0
     private var lastSig = 0L
     /** آخر بحث إباحي (التطبيق ووقته): نتائجه تتغبّش صورها ومقاطعها. */
-    @Volatile private var explicitSearchPkg: String? = null
-    @Volatile private var explicitSearchAt = 0L
     /** نصوص خانات البحث اللي على الشاشة الحين (تتعبى وقت القراءة). */
     private val searchOnScreen = ArrayList<String>()
+    /** خانات البحث نفسها (نسخ)، عشان نمسحها من الفحص العادي لو فاتنا حدث الكتابة (مثل اختيار اقتراح). */
+    private val searchNodes = ArrayList<Pair<AccessibilityNodeInfo, String>>()
 
     private var listsGen = -1
 
@@ -149,11 +154,17 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             if (ignored(root.packageName?.toString())) { main.post { overlay.update(emptyList()) }; return }
             measure()
             searchOnScreen.clear()
+            for ((nd, _) in searchNodes) recycle(nd)
+            searchNodes.clear()
             val groups = collect(root)
-            val pkg = root.packageName?.toString()
-            val now = SystemClock.uptimeMillis()
-            val explicitSearch = searchOnScreen.any { g.searchAction(it) != SearchAction.NONE } ||
-                (pkg != null && pkg == explicitSearchPkg && now - explicitSearchAt < 180_000)
+            // بحث إباحي ظاهر في الخانة وما انمسح وقت الكتابة: نمسحه الحين
+            for ((nd, q) in searchNodes) {
+                val a = g.searchAction(q)
+                if (a == SearchAction.CLEAR) { stopSearch(nd, q, a); break }
+            }
+            // نتائج بحث إباحي: بس لو خانة البحث الظاهرة الحين فيها بحث إباحي واضح. ما نغبّش التطبيق كله
+            // بعد بحث (الصفحة اللي بعده، مثل «استكشاف»، فيها محتوى عادي)
+            val explicitSearch = searchOnScreen.any { g.searchAction(it) == SearchAction.CLEAR }
             var sig = 17L
             for (gr in groups) sig = sig * 31 + TextGuard.hash(gr.text) + gr.box.top
             g.sensitivity = prefs.sensitivity
@@ -165,7 +176,7 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             if (res.newHits > 0) {
                 postsHidden.addAndGet(res.newHits.toLong())
                 // المرحلة 4: نخبر «تنظيف الصفحة» (يسحب/يخفي/يحظر حسب الإعدادات)
-                if (!res.fullScreen) feed?.onDetected(root.packageName?.toString(), res.covers.filter { !it.ad }.map { it.box })
+                if (!res.fullScreen) feed?.onDetected(root.packageName?.toString(), res.covers.filter { !it.ad && !it.search }.map { it.box })
             }
             if (res.newAds > 0) {
                 adPostsHidden.addAndGet(res.newAds.toLong())
@@ -174,7 +185,7 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             val mode = prefs.guardMode
             val label = svc.getString(R.string.text_cover_label)
             val adLabel = svc.getString(R.string.ad_cover_label)
-            val specs = res.covers.map { CoverOverlay.Spec(it.id, it.box, null, 0, 0, label = if (it.ad) adLabel else label, soft = it.ad || mode == GuardMode.BLUR) }
+            val specs = res.covers.map { CoverOverlay.Spec(it.id, it.box, null, 0, 0, label = if (it.ad) adLabel else label, soft = it.ad || it.search || mode == GuardMode.BLUR) }
             val leave = mode == GuardMode.EXIT && res.newHits > 0
             val full = res.fullScreen
             main.post {
@@ -222,7 +233,10 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
             if (n.isEditable && !n.isPassword && looksLikeSearch(n)) {
                 val q = n.text?.toString()?.trim().orEmpty()
                 val hint = if (Build.VERSION.SDK_INT >= 26) n.hintText?.toString() else null
-                if (q.isNotEmpty() && q != hint) searchOnScreen += q
+                if (q.isNotEmpty() && q != hint) {
+                    searchOnScreen += q
+                    if (searchNodes.size < 3) searchNodes += AccessibilityNodeInfo.obtain(n) to q
+                }
             }
             if (!n.isPassword && !n.isEditable) {
                 val t = n.text?.toString()?.trim().orEmpty()
@@ -283,25 +297,38 @@ class TextScanner(private val svc: HisnAccessService, private val feed: FeedClea
         try {
             val g = guard ?: return
             g.sensitivity = prefs.sensitivity
-            val action = g.searchAction(text)
-            if (action == SearchAction.NONE) return
-            // بحث إباحي: نتائجه (في نفس التطبيق، 3 دقايق) تتغبّش صورها ومقاطعها
-            explicitSearchPkg = node.packageName?.toString(); explicitSearchAt = SystemClock.uptimeMillis()
-            val mode = prefs.searchMode
-            if (mode == SearchMode.OFF) return
-            val clear = action == SearchAction.CLEAR && mode == SearchMode.CLEAR
-            if (clear) {
-                node.refresh()
-                val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "") }
-                node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
-                lastSearchText = ""
-                searchesStopped.incrementAndGet()
-            }
-            main.post {
-                Toast.makeText(svc, if (clear) R.string.search_cleared else R.string.search_warned, Toast.LENGTH_SHORT).show()
-            }
+            stopSearch(node, text, g.searchAction(text))
         } catch (e: Exception) { Log.w(TAG, "search", e) }
         finally { recycle(node) }
+    }
+
+    private var lastClearText = ""
+    private var lastClearAt = 0L
+
+    /** يمسح خانة البحث (أو يحذر) حسب الإعدادات. لو التطبيق ما سمح بالمسح نرجع للخلف عشان النتائج ما تظهر. */
+    private fun stopSearch(node: AccessibilityNodeInfo, text: String, action: SearchAction) {
+        lastCheckedSearch = text.take(60); lastCheckedAction = action
+        lastCheckedApp = node.packageName?.toString().orEmpty()
+        if (action == SearchAction.NONE) return
+        val mode = prefs.searchMode
+        if (mode == SearchMode.OFF) return
+        val clear = action == SearchAction.CLEAR && mode == SearchMode.CLEAR
+        val now = SystemClock.uptimeMillis()
+        if (text == lastClearText && now - lastClearAt < 4000) return
+        lastClearText = text; lastClearAt = now
+        if (clear) {
+            node.refresh()
+            val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "") }
+            var ok = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            if (ok) { node.refresh(); ok = node.text.isNullOrBlank() || node.text?.toString() != text }
+            lastClearFailed = !ok
+            if (!ok) svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            lastSearchText = ""
+            searchesStopped.incrementAndGet()
+        }
+        main.post {
+            Toast.makeText(svc, if (clear) R.string.search_cleared else R.string.search_warned, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun leaveToHome() {

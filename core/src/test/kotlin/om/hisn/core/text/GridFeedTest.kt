@@ -1,0 +1,56 @@
+package om.hisn.core.text
+
+import om.hisn.core.vision.Box
+import kotlin.test.*
+
+/** شبكة «استكشاف» في انستا: مربعات صور ومقاطع عادية مع أوصاف قصيرة. ما لازم يتغطى منها شي. */
+class GridFeedTest {
+    private val W = 1080
+    private val H = 2412
+    private val scorer by lazy {
+        val lists = listOf("../app/src/main/assets/text/lists.txt", "app/src/main/assets/text/lists.txt").map { java.io.File(it) }.first { it.exists() }
+        val names = listOf("../app/src/main/assets/text/names.txt", "app/src/main/assets/text/names.txt").map { java.io.File(it) }.first { it.exists() }
+        ExplicitScorer(TextLists.parse(lists.readText() + "\n[names]\n" + names.readText()))
+    }
+
+    private val captions = listOf(
+        "Reel by coffee.oman, 77.8K views", "فرق بين الي بياكل والي ما بياكل", "Photo by Ahmed Ali on December 27, 2026",
+        "لا تحذفيه! أسرار التسويق", "مقطع من لقمة · 732 ألف مشاهدة", "Video by cameras.gear. May be an image of camera",
+        "طريقة القهوة المقطرة V60", "Reel by Mia Fitness · gym tips", "Sarah Johnson shared a post", "Emily Willis Photography",
+        "سيارة جديدة للبيع", "Sponsored", "مطعم برجر في صحار", "Angela White wedding photos", "James Dean classic movie",
+    )
+
+    private fun grid(): List<TextGroup> = captions.mapIndexed { i, c ->
+        val col = i % 3; val row = i / 3
+        val box = Box(col * 360, 200 + row * 420, col * 360 + 356, 200 + row * 420 + 416)
+        TextGroup(box, listOf(TextBlock(c, box)), listOf(box))
+    }
+
+    @Test fun normalGridIsNotCovered() {
+        val r = TextGuard(scorer).analyze(grid(), W, H, hideAds = false)
+        assertTrue(r.covers.isEmpty(), r.covers.toString())
+        assertEquals(0, r.newHits)
+    }
+
+    @Test fun onlyAdTileWhenAdsHidden() {
+        val r = TextGuard(scorer).analyze(grid(), W, H, hideAds = true)
+        assertTrue(r.covers.all { it.ad }, r.covers.toString())
+        assertEquals(0, r.newHits)
+    }
+
+    @Test fun searchResultBlurIsNotCountedAsHits() {
+        val r = TextGuard(scorer).analyze(grid(), W, H, explicitSearch = true)
+        assertTrue(r.covers.isNotEmpty())
+        assertTrue(r.covers.all { it.search || it.ad })
+        assertEquals(0, r.newHits)  // ما يشغّل «تنظيف الصفحة» ولا الخروج من التطبيق
+    }
+
+    @Test fun realPornTileStillCovered() {
+        val tiles = grid() + TextGroup(Box(0, 2000, 356, 2400), listOf(TextBlock("Mia Khalifa new video", Box(0, 2000, 356, 2400))), listOf(Box(0, 2000, 356, 2400)))
+        val r = TextGuard(scorer).analyze(tiles, W, H)
+        val real = r.covers.filter { !it.ad && !it.search }
+        assertTrue(real.isNotEmpty())
+        assertTrue(real.all { it.box.top >= 2000 }, real.toString())  // بس المربع الإباحي
+        assertEquals(1, r.newHits)
+    }
+}

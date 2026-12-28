@@ -367,4 +367,11 @@
     <string name="err_save">ما قدرنا نحفظ الملف</string>
     <string name="err_not_downloaded">ما نزلت بعد</string>
     <string name="priv_dns_warn">«الـDNS الخاص» مفعّل في إعدادات الجوال باسم مزوّد، وممكن يتخطى فلتر الحماية. اضغط هنا وخلّه «تلقائي» أو «إيقاف».</string>
+    <string name="text_names_count">قائمة أسماء الممثلات والممثلين: %1$s اسم</string>
+    <string name="text_last_search">آخر بحث فحصته: «%1$s» في %2$s ← %3$s</string>
+    <string name="text_last_none">عادي، ما سويت شي</string>
+    <string name="text_last_warn">تحذير بس</string>
+    <string name="text_last_clear">انمسح</string>
+    <string name="text_last_clear_failed">التطبيق ما سمح بالمسح، فرجعت للخلف</string>
+    <string name="text_last_never">ما فحصت أي بحث للحين. لو كتبت في بحث تطبيق وما تغيّر هذا السطر، فحِصن ما يوصله اللي تكتبه في هالتطبيق</string>
 </resources>

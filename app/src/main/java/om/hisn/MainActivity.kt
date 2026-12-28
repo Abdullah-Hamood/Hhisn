@@ -633,6 +633,21 @@ class MainActivity : Activity() {
         }
     }
 
+    /** يبيّن آخر بحث انفحص: يساعد نعرف لو التطبيق يوصل كتابته لحِصن أصلًا. */
+    private fun lastSearchLine(): String {
+        val a = TextScanner.lastCheckedAction ?: return getString(R.string.text_last_never)
+        val app = try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(TextScanner.lastCheckedApp, 0)).toString()
+        } catch (_: Exception) { TextScanner.lastCheckedApp }
+        val res = when {
+            a == om.hisn.core.text.SearchAction.CLEAR && TextScanner.lastClearFailed -> R.string.text_last_clear_failed
+            a == om.hisn.core.text.SearchAction.CLEAR -> R.string.text_last_clear
+            a == om.hisn.core.text.SearchAction.WARN -> R.string.text_last_warn
+            else -> R.string.text_last_none
+        }
+        return getString(R.string.text_last_search, TextScanner.lastCheckedSearch, app, getString(res))
+    }
+
     private fun refreshText() {
         val on = prefs.textGuardEnabled
         val access = HisnAccessService.instance != null
@@ -641,7 +656,8 @@ class MainActivity : Activity() {
             !access -> getString(R.string.text_needs_access)
             else -> getString(R.string.text_stats, nf.format(TextScanner.postsHidden.get()),
                 nf.format(TextScanner.searchesStopped.get()),
-                getString(if (TextScanner.modelLoaded) R.string.text_model_on else R.string.text_model_off))
+                getString(if (TextScanner.modelLoaded) R.string.text_model_on else R.string.text_model_off)) +
+                "\n" + getString(R.string.text_names_count, nf.format(TextListStore.namesCount)) + "\n" + lastSearchLine()
         }
         txtText.setTextColor(getColor(if (on && access) R.color.hisn_green else R.color.hisn_off))
     }

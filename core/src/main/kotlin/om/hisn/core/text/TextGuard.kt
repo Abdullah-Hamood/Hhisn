@@ -15,7 +15,8 @@ class TextGroup(val box: Box, val blocks: List<TextBlock>, val media: List<Box> 
 }
 
 /** ad = منشور ممول (إعلان)، مو إباحي. */
-data class TextCover(val id: Int, val box: Box, val ad: Boolean = false)
+/** [search] = صورة في نتائج بحث إباحي ظاهر على الشاشة (مو منشور إباحي بنفسه): ما تنحسب ولا تشغّل «تنظيف الصفحة». */
+data class TextCover(val id: Int, val box: Box, val ad: Boolean = false, val search: Boolean = false)
 
 data class TextGuardResult(
     val covers: List<TextCover>,
@@ -86,8 +87,8 @@ class TextGuard(val scorer: ExplicitScorer, var judge: SemanticJudge? = null) {
     fun searchAction(text: String): SearchAction = scorer.searchAction(text, sensitivity)
 
     /**
-     * [explicitSearch]: الشاشة نتائج بحث إباحي (مثل بحث في تويتر): نغبّش كل صورة/مقطع في النتائج،
-     * حتى لو المنشور نفسه ما فيه كلمة صريحة.
+     * [explicitSearch]: خانة البحث الظاهرة على الشاشة الحين فيها بحث إباحي واضح (مثل نتائج بحث في تويتر):
+     * نغبّش صور ومقاطع النتائج، حتى لو المنشور نفسه ما فيه كلمة صريحة. ما تنحسب كمنشورات محجوبة.
      */
     fun analyze(groups: List<TextGroup>, screenW: Int, screenH: Int, hideAds: Boolean = false,
                 explicitSearch: Boolean = false): TextGuardResult {
@@ -117,9 +118,8 @@ class TextGuard(val scorer: ExplicitScorer, var judge: SemanticJudge? = null) {
                 if (explicitSearch && g.media.isNotEmpty()) {
                     for ((i, m) in g.media.withIndex()) {
                         val mb = m.intersect(g.box).intersect(screen)
-                        if (!mb.isEmpty) covers += TextCover(idOf(gh xor (0x2545F4914F6CDD1DL * (i + 1))), mb)
+                        if (!mb.isEmpty) covers += TextCover(idOf(gh xor (0x2545F4914F6CDD1DL * (i + 1))), mb, search = true)
                     }
-                    if (flagged.put(gh, true) == null) newHits++
                 }
                 continue
             }

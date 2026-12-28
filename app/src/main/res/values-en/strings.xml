@@ -351,4 +351,11 @@
     <string name="err_save">Couldn\'t save the file</string>
     <string name="err_not_downloaded">Not downloaded yet</string>
     <string name="priv_dns_warn">Private DNS is set to a provider in your phone settings and may bypass the protection filter. Tap here and set it to Automatic or Off.</string>
+    <string name="text_names_count">Porn performer names list: %1$s names</string>
+    <string name="text_last_search">Last search checked: “%1$s” in %2$s → %3$s</string>
+    <string name="text_last_none">normal, nothing done</string>
+    <string name="text_last_warn">warning only</string>
+    <string name="text_last_clear">cleared</string>
+    <string name="text_last_clear_failed">the app did not allow clearing, so I went back</string>
+    <string name="text_last_never">No search checked yet. If you type in an app’s search and this line doesn’t change, Hisn isn’t receiving what you type in that app</string>
 </resources>

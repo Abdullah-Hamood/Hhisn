@@ -40,6 +40,8 @@ class TextLists private constructor(
     /** هاشتاقات عادية فيها كلمة من tagsub (مثل foodporn). */
     val tagAllow: Set<String>,
     val version: String,
+    /** أسماء مشاهير (مو ممثلين إباحيين) ينطقون مثل اسم في القائمة: ما تنطابق بالنطق. */
+    val famous: List<String> = emptyList(),
 ) {
     /** أول كلمة (بعد التوحيد) → المدخلات اللي تبدأ فيها. */
     val firstIndex: Map<String, List<Term>> = terms.filter { !it.words.first().endsWith("*") }.groupBy { it.words.first() }
@@ -58,6 +60,7 @@ class TextLists private constructor(
             val compact = HashMap<String, Term>()
             val subs = ArrayList<Pair<String, Term>>()
             val allow = HashSet<String>()
+            val famous = ArrayList<String>()
             var section = ""
             var version = ""
             for (raw in text.lineSequence()) {
@@ -90,13 +93,14 @@ class TextLists private constructor(
                         } else for (form in forms) addPhrase(terms, compact, cat, w, form.replace('_', ' '), weak, label, toCompact = true, searchHard = searchHard)
                     }
                     "tagallow" -> { val c = TextNorm.compact(line); if (c.isNotEmpty()) allow += c }
+                    "famous" -> famous += line
                     "tagsub" -> {
                         val c = TextNorm.compact(line)
                         if (c.length >= 3) subs += c to Term(Cat.TAG, 10, listOf(c), false, false, "#*$c*")
                     }
                 }
             }
-            return TextLists(terms, compact, subs, allow, version)
+            return TextLists(terms, compact, subs, allow, version, famous)
         }
 
         private fun addPhrase(terms: MutableList<Term>, compact: MutableMap<String, Term>, cat: Cat, w: Int, phrase: String,

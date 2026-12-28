@@ -13,6 +13,8 @@
 الاستخدام: build_names.py OUT [--from-json DIR]  (--from-json للاختبار بدون إنترنت)
 """
 import json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from namesound import key as sound_key
 
 # الخدمة الرسمية أول، وQLever (نسخة من نفس بيانات Wikidata) لو الرسمية مقيّدة أو واقفة.
 ENDPOINTS = ["https://query.wikidata.org/sparql", "https://qlever.cs.uni-freiburg.de/api/wikidata"]
@@ -20,6 +22,7 @@ PREFIXES = """PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
 """
 UA = "HisnNamesBuilder/1.0 (open-source on-device content filter; GPL-3.0)"
 PORN_ACTOR = "wd:Q488111"  # pornographic actor (يشمل الممثلات والممثلين)
@@ -212,6 +215,38 @@ def collisions(entries, chunk=4000):
     return hit
 
 
+FAMOUS_Q = f"""SELECT ?l WHERE {{ ?h wdt:P31 wd:Q5 ; wikibase:sitelinks ?s . FILTER(?s >= 15)
+  ?h rdfs:label ?l . FILTER(LANG(?l) IN ("en","ar"))
+  FILTER NOT EXISTS {{ ?h wdt:P106 ?o . ?o wdt:P279* {PORN_ACTOR} . }} }}"""
+
+
+def famous_section(lines, data):
+    """مشاهير (مو ممثلين إباحيين) ينطقون مثل اسم في القائمة، عشان التطبيق ما يطابقهم بالنطق
+    (مثل «توم كروز» و Tom Cruiso). نحفظ بس اللي فعلًا يتشابهون."""
+    keys = set()
+    for l in lines:
+        for f in l.split("\t", 1)[1].split(" ; "):
+            k = sound_key(f)
+            if k: keys.add(k)
+    out = set()
+    for (l,) in rows(data, "l"):
+        k = sound_key(l)
+        if k and k in keys and ";" not in l and "\t" not in l and "[" not in l:
+            out.add(l.strip())
+    return sorted(out)
+
+
+def old_famous(path):
+    if not os.path.exists(path):
+        return []
+    out, on = [], False
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip("\n")
+        if line == "[famous]": on = True; continue
+        if on and line and not line.startswith("#"): out.append(line)
+    return out
+
+
 def curated_names(lists_path):
     out, section = set(), ""
     for line in open(lists_path, encoding="utf-8"):
@@ -245,11 +280,23 @@ def main():
     lines = finish(entries, mainstream, collide)
     if len(lines) < int(os.environ.get("HISN_NAMES_MIN", "1000")):
         raise SystemExit(f"too few names: {len(lines)}")
+    if "--from-json" in sys.argv:
+        ff = os.path.join(sys.argv[sys.argv.index("--from-json") + 1], "famous.json")
+        famous = famous_section(lines, json.load(open(ff))) if os.path.exists(ff) else []
+    else:
+        try:
+            famous = famous_section(lines, fetch(FAMOUS_Q))
+        except SystemExit as e:  # لو فشل نخلي القائمة القديمة
+            print("famous failed, keeping old:", e, flush=True)
+            famous = old_famous(out)
+    print(f"famous sound-alikes: {len(famous)}", flush=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(f"#!names {time.strftime('%Y-%m-%d')} wikidata count={len(lines)}\n")
         f.write("# المصدر: Wikidata (CC0)، مهنة «ممثل إباحي». يتحدث تلقائيًا كل أسبوع. لا تعدّله يدويًا،\n")
         f.write("# وأي اسم ينحجب بالغلط أضفه في tools/names/exclude.txt.\n")
         f.write("\n".join(lines) + "\n")
+        f.write("\n[famous]\n# مشاهير ينطقون مثل اسم فوق: البحث بأسمائهم بالعربي ما ينمسح\n")
+        f.write("\n".join(famous) + ("\n" if famous else ""))
     print(f"names: {len(lines)}")
 
 

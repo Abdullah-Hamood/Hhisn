@@ -72,7 +72,7 @@ class PerformerNamesTest {
     }
 
     @Test fun generatedListIsSafe() {
-        val lines = namesFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
+        val lines = namesFile.readLines().takeWhile { it != "[famous]" }.filter { it.isNotBlank() && !it.startsWith("#") }
         for (l in lines) {
             val f = l.split('\t')
             assertEquals(2, f.size, l)

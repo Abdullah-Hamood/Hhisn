@@ -366,7 +366,7 @@ search	Abigail Mac
 strong	Eliza Ibarra
 strong	Gabbie Carter ; جابي كارتر
 search	Emily Willis
-search	Angela White ; انجيلا وايت ; أنجيلا وايت
+search	Angela White ; انجيلا وايت ; أنجيلا وايت ; انجلينا وايت ; انجلا وايت
 search	Lisa Ann ; ليزا آن ; ليزا ان
 search	Julia Ann
 search	Rachel Starr
@@ -466,3 +466,17 @@ cableporn
 architectureporn
 villageporn
 mapporn
+
+[famous]
+# مشاهير (مو ممثلين إباحيين) ينطقون مثل اسم في القوائم: البحث بأسمائهم بالعربي ما ينمسح.
+# القائمة التلقائية في names.txt تضيف لهم تلقائيًا من Wikidata.
+James Dean
+Tom Cruise
+Angelina Jolie
+Dwayne Johnson
+Vin Diesel
+Morgan Freeman
+Tom Hanks
+Justin Bieber
+Taylor Swift
+Selena Gomez

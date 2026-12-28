@@ -139,12 +139,42 @@ class ExplicitScorer(val lists: TextLists) {
      * خانة البحث أو العنوان: كلمة صريحة وحدة تكفي (الناس تكتب كلمة أو كلمتين).
      * اسم ممثلة «عادي» أو كلمة متوسطة = تحذير بس.
      */
+    /** هيكل النطق لكل اسم ممثلة/ممثل كامل (للبحث بكتابة ثانية أو بغلطة حرف). */
+    private val soundIndex: Map<String, Term> by lazy {
+        val m = HashMap<String, Term>()
+        for (t in lists.terms) {
+            if (t.cat != Cat.NAME || (t.weak && !t.searchHard)) continue
+            val k = NameSound.key(t.words) ?: continue
+            m.putIfAbsent(k, t)
+        }
+        // أسماء مشاهير ثانيين ينطقون نفس الشي (James Dean / James Deen): ما نطابقهم بالنطق
+        for (k in famousKeys) m.remove(k)
+        m
+    }
+    private val famousKeys: Set<String> by lazy {
+        lists.famous.mapNotNull { NameSound.key(TextNorm.tokens(it)) }.toHashSet()
+    }
+
+    /** اسم كامل في البحث بالنطق. يرجع الاسم اللي طابق (للسجل)، أو null. */
+    fun soundMatch(tokens: List<String>): String? {
+        // بالعربي بس: الإنجليزي ينكتب بالحروف نفسها فالمطابقة العادية تكفي، والنطق يخلط أسماء عادية
+        if (tokens.none { w -> w.any { TextNorm.isArabic(it) } }) return null
+        for (n in 3 downTo 2) for (i in 0..tokens.size - n) {
+            val part = tokens.subList(i, i + n)
+            if (part.any { w -> w.none { TextNorm.isArabic(it) } }) continue
+            val k = NameSound.key(part) ?: continue
+            if (k in famousKeys) continue
+            soundIndex[k]?.let { return it.label }
+        }
+        return null
+    }
+
     fun searchAction(text: String, s: Sensitivity = Sensitivity.BALANCED): SearchAction {
         if (text.isBlank()) return SearchAction.NONE
         val tokens = TextNorm.tokens(text)
         val handles = TextNorm.handles(text) + listOf(TextNorm.compact(text)).filter { it.length >= 4 }
         val hits = match(tokens, handles).values.filter { it.term.cat != Cat.NEG && it.term.cat != Cat.STORY }
-        if (hits.isEmpty()) return SearchAction.NONE
+        if (hits.isEmpty()) return if (soundMatch(tokens) != null) SearchAction.CLEAR else SearchAction.NONE
         val hard = hits.any { !it.term.weak && it.term.weight >= 7 } ||
             hits.any { it.term.searchHard } ||
             (hits.count { it.term.weight >= 4 } >= 2) ||

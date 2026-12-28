@@ -22,6 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: اختبار مطابقة النطق (نفس نتيجة التطبيق)
+        run: python3 tools/names/test_namesound.py
+
       - name: بناء القائمة من Wikidata
         run: python3 tools/names/build_names.py app/src/main/assets/text/names.txt
 
